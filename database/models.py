@@ -1,4 +1,4 @@
-from database.database import db, init_database
+from database.database import db
 from sqlalchemy import CheckConstraint, func
 from sqlalchemy.orm import validates
 import enum
