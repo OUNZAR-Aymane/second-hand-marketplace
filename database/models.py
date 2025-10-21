@@ -5,13 +5,16 @@ import enum
 from email_validator import validate_email, EmailNotValidError
 from sqlalchemy import Enum
 import pytz
-
+from datetime import datetime
 
 class User(db.Model):
-    email = db.column(db.String(254), primery_key=True)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
-    credits_cents = db.column(db.Integer)
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), nullable=False, unique=True)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
+    credits_cents = db.Column(db.Integer)
+    password = db.Column(db.String(200), nullable=False)
     __table_args__ = (
-        CheckConstraint('credits_cents >= 0'))
+        CheckConstraint('credits_cents >= 0'),
+        )
     @validates("email")
     def validate_email(self, key, email):
         try:
@@ -23,12 +26,12 @@ class User(db.Model):
 
 
 class Address(db.Model):
-    id = db.column(db.Integer, primery_key=True)
-    line1 = db.column(db.String(200))
-    line2 = db.column(db.String(200), nullable=False)
-    city = db.column(db.String(100), nullable=False)
+    id = db.Column(db.Integer, primary_key=True)
+    line1 = db.Column(db.String(200))
+    line2 = db.Column(db.String(200), nullable=False)
+    city = db.Column(db.String(100), nullable=False)
     
-    postal_code = db.column(db.String(20), nullable=False)
+    postal_code = db.Column(db.String(20), nullable=False)
     __table_args__ = (
         CheckConstraint(func.char_length(line1) >= 1),
         CheckConstraint(func.char_length(city) >= 1),
@@ -42,45 +45,54 @@ class CreditTxnType(enum.Enum):
 
 
 class CreditTnx(db.Model):
-    id = db.column(db.Integer, primery_key=True)
-    type = db.column(db.Enum(CreditTxnType))
-    amount_cents = db.column(db.Integer)
-    balance_after_cents = db.column(db.Integer)
-    related_purchase_id = db.column(db.Integer, db.ForeignKey('purchase.id'), nullable=True)
+    id = db.Column(db.Integer, primary_key=True)
+    type = db.Column(db.Enum(CreditTxnType))
+    amount_cents = db.Column(db.Integer)
+    balance_after_cents = db.Column(db.Integer)
+    related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchase.id'), nullable=True)
     purchase = db.relationship('Purchase', backref='creditTnx')
-    created_at = db.column(db.DateTime)
+    created_at = db.Column(db.DateTime)
     __table_args__ = (
-        CheckConstraint('balance_after_cents >= 0'))
+        CheckConstraint('balance_after_cents >= 0'),
+        )
 
 
 class PurchaseStatus(enum.Enum):
     paid = 1
-    paid = 2
+    delivered = 2
     closed = 3
     refunded = 4
 
 
 class Purchase(db.Model):
-    id = db.column(db.Integer, primery_key=True)
-    listing_id = db.column(db.Integer, db.ForeignerKey('listing.id'))
+    id = db.Column(db.Integer, primary_key=True)
+
+    listing_id = db.Column(db.Integer, db.ForeignKey('listing.id'))
     listing = db.relationship('Listing', backref='purchase')
-    buyer_email = db.column(db.String(254), db.ForeignerKey('buyer.email'))
-    buyer = db.relationship('User', backref='purchase')
-    seller_email = db.column(db.String(254), db.ForeignerKey('seller.email'))
-    seller = db.relationship('User', backref='purchase')
-    item_price_cents = db.column(db.Integer)
-    shipping_cents = db.column(db.Integer)
-    insurance_part_cents = db.column(db.Integer)
+
+    buyer_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    seller_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+
+    buyer = db.relationship("User", foreign_keys=[buyer_id], backref="purchases_as_buyer")
+    seller = db.relationship("User", foreign_keys=[seller_id], backref="purchases_as_seller")
+
+    buyer_email  = db.Column(db.String(254), nullable=False)
+    seller_email = db.Column(db.String(254), nullable=False)
+
+    item_price_cents = db.Column(db.Integer)
+    shipping_cents = db.Column(db.Integer)
+    insurance_part_cents = db.Column(db.Integer)
     total_cents = db.Column(db.Integer)
-    address = db.coulumn(db.Integer)
+    address = db.Column(db.Integer)
     status = db.Column(db.Enum(PurchaseStatus))
-    created_at = db.column(db.DateTime)
+    created_at = db.Column(db.DateTime)
     __table_args__ = (
         CheckConstraint('item_price_cents >= 0'),
         CheckConstraint('shipping_cents >= 0'),
         CheckConstraint('insurance_part_cents >= 0'),
         CheckConstraint('total_cents >= 0'))
-    
+
+
 class Category(db.Model):
     __tablename__ = 'category'
     id = db.Column(db.Integer, primary_key=True)
