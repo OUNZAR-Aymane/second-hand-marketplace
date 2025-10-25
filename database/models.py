@@ -3,22 +3,30 @@ from sqlalchemy import CheckConstraint, func
 from sqlalchemy.orm import validates
 import enum
 from email_validator import validate_email, EmailNotValidError
+from flask_login import UserMixin
 from sqlalchemy import Enum
 import pytz
 from datetime import datetime
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(254), nullable=False, unique=True)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
     credits_cents = db.Column(db.Integer)
     password = db.Column(db.String(200), nullable=False)
+
+    # One-to-many: a user has many addresses
+    addresses = db.relationship(
+        "Address",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
     __table_args__ = (
         CheckConstraint('credits_cents >= 0'),
         )
     @validates("email")
     def validate_email(self, key, email):
         try:
-            v = validate_email(email)
+            v = validate_email(email, check_deliverability=False)
             return v.email  # normalized form
         except EmailNotValidError as e:
             raise ValueError(f"Invalid email: {e}")
@@ -28,10 +36,21 @@ class User(db.Model):
 class Address(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     line1 = db.Column(db.String(200))
-    line2 = db.Column(db.String(200), nullable=False)
+    line2 = db.Column(db.String(200), nullable=True)
     city = db.Column(db.String(100), nullable=False)
-    
     postal_code = db.Column(db.String(20), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user = db.relationship("User", back_populates="addresses")
+
+    def to_dict(self):
+        return {
+            'id' : self.id,
+            'line1' : self.line1,
+            'line2' : self.line2,
+            'city' : self.city,
+            'postal_code' : self.postal_code
+        }
+
     __table_args__ = (
         CheckConstraint(func.char_length(line1) >= 1),
         CheckConstraint(func.char_length(city) >= 1),
