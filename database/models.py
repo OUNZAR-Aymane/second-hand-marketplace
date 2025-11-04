@@ -123,6 +123,13 @@ class Category(db.Model):
         db.Integer,
         db.ForeignKey('category.id'),
         db.CheckConstraint("parent_id IS NULL OR parent_id >= 1"))
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'parent_id': self.parent_id
+        }
 
 
 class Photo(db.Model):
