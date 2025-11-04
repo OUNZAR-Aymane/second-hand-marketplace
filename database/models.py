@@ -202,6 +202,20 @@ class Listing(db.Model):
             #photos[0].is_thumbnail = True
         #return photos
 
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'seller_email': self.seller_email,
+            'title': self.title,
+            'description': self.description,
+            'price_cents': self.price_cents,
+            'shipping_cents': self.shipping_cents,
+            'category_id': self.category_id,
+            'status': self.status.value,
+            'photos': [photo.url for photo in self.photos],
+            'created_at': self.created_at
+        }
+
     @validates('seller_email')
     def validate_seller_email(self, key, value):
         """
@@ -212,6 +226,7 @@ class Listing(db.Model):
             return valid.email  # retourne l’adresse normalisée
         except EmailNotValidError as e:
             raise ValueError(f"Adresse e-mail invalide : {e}")
+    
 
 
 class ListingWithTotals(db.Model):
