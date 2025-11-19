@@ -1,10 +1,9 @@
-from flask import Blueprint, jsonify, make_response, request, redirect, url_for, flash, Response
-from werkzeug.security import generate_password_hash, check_password_hash
+from flask import Blueprint, jsonify, request, Response
+from werkzeug.security import generate_password_hash
 from database.models import *
 from database.database import db
 from datetime import timezone, datetime
-
-api_bp = Blueprint('api', __name__, url_prefix='/api')
+from api.config import api_bp, ADMIN_EMAIL
 
 @api_bp.route('/categories', methods=['GET'])
 def get_categories():
@@ -17,7 +16,7 @@ def create_category():
     user = User.query.filter_by(email=user_email).first()
     if not user_email or not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    if user_email != 'admin@imt.test':
+    if user_email != ADMIN_EMAIL:
         return jsonify({'error': 'Forbidden: admin only'}), 403
     data = request.get_json()
     name = data.get("name")
@@ -41,7 +40,7 @@ def delete_category(category_id):
     user = User.query.filter_by(email=user_email).first()
     if not user_email or not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    if user_email != 'admin@imt.test':
+    if user_email != ADMIN_EMAIL:
         return jsonify({'error': 'Forbidden: admin only'}), 403
     category = Category.query.filter_by(id=category_id).first()
     if not category:
@@ -95,7 +94,7 @@ def get_listing(listing_id):
         return jsonify({'error': 'Not found'}), 404
     user_email = request.headers.get('X-User-Email')
     if listing.status == ListingStatus.DELETED:
-        if not user_email or user_email != listing.seller_email or user_email != 'admin@imt.test':
+        if not user_email or user_email != listing.seller_email or user_email != ADMIN_EMAIL:
             return jsonify({'error': 'Not found'}), 404
         return jsonify(listing.to_dict()), 200
     return jsonify(listing.to_dict()), 200
@@ -109,10 +108,10 @@ def update_listing(listing_id):
     listing = Listing.query.filter_by(id=listing_id).first()
     if not listing:
         return jsonify({'error': 'Not found'}), 404
-    if listing.seller_email != user_email and user_email != 'admin@imt.test':
+    if listing.seller_email != user_email and user_email != ADMIN_EMAIL:
         if listing.seller_email != user_email:
             return jsonify({'error': 'Forbidden: not owner'}), 403
-        elif user_email != 'admin@imt.test':
+        elif user_email != ADMIN_EMAIL:
             return jsonify({'error': 'Forbidden: admin only'}), 403
     if listing.status != ListingStatus.ACTIVE:
         return jsonify({'error': 'Bad request: listing not active'}), 400
@@ -142,10 +141,10 @@ def delete_listing(listing_id):
     listing = Listing.query.filter_by(id=listing_id).first()
     if not listing:
         return jsonify({'error': 'Not found'}), 404
-    if listing.seller_email != user_email and user_email != 'admin@imt.test':
+    if listing.seller_email != user_email and user_email != ADMIN_EMAIL:
         if listing.seller_email != user_email:
             return jsonify({'error': 'Forbidden: not owner'}), 403
-        elif user_email != 'admin@imt.test':
+        elif user_email != ADMIN_EMAIL:
             return jsonify({'error': 'Forbidden: admin only'}), 403
     if listing.status == ListingStatus.SOLD and user_email == listing.seller_email:
         return jsonify({'error': 'Forbidden: not owner'}), 403
@@ -178,6 +177,30 @@ def create_user():
     data = {"email": new_user.email, "credits_cents": new_user.credits_cents}
     resp = jsonify(data), 201
     return resp
+
+@api_bp.route('/users/<string:email>', methods=['DELETE'])
+def delete_user(email):
+    user_email = request.headers.get('X-User-Email')
+    if not user_email:
+        return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+    if user_email != ADMIN_EMAIL:
+        return jsonify({'error': 'Forbidden: admin only'}), 403
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        return jsonify({'error': 'Not found'}), 404
+    db.session.delete(user)
+    listings = Listing.query.filter_by(seller_email=email, status=ListingStatus.ACTIVE).all()
+    for listing in listings :
+        listing.status = ListingStatus.DELETED
+        db.session.add(listing)
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': 'Server error', 'detail': str(e)}), 500
+    return Response(status=204)
+
+
 
 
 

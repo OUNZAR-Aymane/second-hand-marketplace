@@ -9,8 +9,8 @@ import pytz
 from datetime import datetime
 
 class User(UserMixin, db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(254), nullable=False, unique=True)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
+    __tablename__ = 'users'
+    email = db.Column(db.String(254), primary_key=True)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
     credits_cents = db.Column(db.Integer)
     password = db.Column(db.String(200), nullable=False)
 
@@ -34,12 +34,13 @@ class User(UserMixin, db.Model):
 
 
 class Address(db.Model):
+    __tablename__ = 'addresses'
     id = db.Column(db.Integer, primary_key=True)
     line1 = db.Column(db.String(200))
     line2 = db.Column(db.String(200), nullable=True)
     city = db.Column(db.String(100), nullable=False)
     postal_code = db.Column(db.String(20), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
     user = db.relationship("User", back_populates="addresses")
 
     def to_dict(self):
@@ -57,13 +58,13 @@ class Address(db.Model):
         CheckConstraint(func.char_length(postal_code) >= 1))
 
 class CreditTxnType(enum.Enum):
-    topup = 0
-    purchase = 1
-    refund = 3
-    sale_payout = 4
-
+    TOPUP = "topup"
+    PURCHASE = "purchase"
+    REFUND = "refund"
+    SALE_PAYOUT = "sale_payout"
 
 class CreditTnx(db.Model):
+    __tablename__ = 'credits'
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.Enum(CreditTxnType))
     amount_cents = db.Column(db.Integer)
@@ -77,34 +78,49 @@ class CreditTnx(db.Model):
 
 
 class PurchaseStatus(enum.Enum):
-    paid = 1
-    delivered = 2
-    closed = 3
-    refunded = 4
+    PAID = "paid"
+    DELIVERED = "delivered"
+    CLOSED = "closed"
+    REFUNDED = "refunded"
 
 
 class Purchase(db.Model):
+    __tablename__ = 'purchases'
     id = db.Column(db.Integer, primary_key=True)
 
     listing_id = db.Column(db.Integer, db.ForeignKey('listing.id'))
     listing = db.relationship('Listing', backref='purchase')
 
-    buyer_id = db.Column(db.Integer, db.ForeignKey('user.id'))
-    seller_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    buyer_email = db.Column(db.String(254), db.ForeignKey('users.email'))
+    seller_email = db.Column(db.String(254), db.ForeignKey('users.email'))
 
-    buyer = db.relationship("User", foreign_keys=[buyer_id], backref="purchases_as_buyer")
-    seller = db.relationship("User", foreign_keys=[seller_id], backref="purchases_as_seller")
-
-    buyer_email  = db.Column(db.String(254), nullable=False)
-    seller_email = db.Column(db.String(254), nullable=False)
+    buyer = db.relationship("User", foreign_keys=[buyer_email], backref="purchases_as_buyer")
+    seller = db.relationship("User", foreign_keys=[seller_email], backref="purchases_as_seller")
 
     item_price_cents = db.Column(db.Integer)
     shipping_cents = db.Column(db.Integer)
     insurance_part_cents = db.Column(db.Integer)
     total_cents = db.Column(db.Integer)
-    address = db.Column(db.Integer)
+    address = db.Column(db.PickleType(Address))
     status = db.Column(db.Enum(PurchaseStatus))
     created_at = db.Column(db.DateTime)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'listing_id': self.listing_id,
+            'buyer_email': self.buyer_email,
+            'seller_email': self.seller_email,
+            'item_price_cents': self.item_price_cents,
+            'shipping_cents': self.shipping_cents,
+            'insurance_part_cents': self.insurance_part_cents,
+            'total_cents': self.total_cents,
+            'address': self.address.to_dict(),
+            'status': self.status.value,
+            'created_at': self.created_at.isoformat()
+        }
+
+
     __table_args__ = (
         CheckConstraint('item_price_cents >= 0'),
         CheckConstraint('shipping_cents >= 0'),
@@ -113,7 +129,7 @@ class Purchase(db.Model):
 
 
 class Category(db.Model):
-    __tablename__ = 'category'
+    __tablename__ = 'categories'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(
         db.String(120),
@@ -133,7 +149,7 @@ class Category(db.Model):
 
 
 class Photo(db.Model):
-    __tablename__ = 'photo'
+    __tablename__ = 'photos'
     url = db.Column(
         db.Text(),
         db.CheckConstraint("url LIKE 'http://%' OR url LIKE 'https://%'", name="check_url_format"),
@@ -151,9 +167,10 @@ class ListingStatus(enum.Enum):
 
 
 class Listing(db.Model):
-    __tablename__ = 'listing'
+    __tablename__ = 'listings'
     id = db.Column(db.Integer, primary_key=True)
-    seller_email = db.Column(db.Text, nullable=False)
+    seller_email = db.Column(db.String(254), db.ForeignKey('users.email'))
+    seller = db.relationship('User', backref='listings')
     title = db.Column(
         db.String(140),
         db.CheckConstraint("length(title) >= 1", name="check_title_length"),
@@ -230,7 +247,7 @@ class Listing(db.Model):
 
 
 class ListingWithTotals(db.Model):
-    __tablename__ = 'listing_with_totals'
+    __tablename__ = 'listings_with_totals'
     id = db.Column(db.Integer, db.ForeignKey('listing.id'), primary_key=True)
     insurance_part_cents = db.Column(
         db.Integer,
@@ -255,3 +272,12 @@ class UploadedPhotos(db.Model):
     mime_type = db.Column(
         db.Text,
         db.CheckConstraint("mime_type LIKE 'image/%' ", name="check_mime_type"))
+    
+class BuyerProtectionConfig(db.Model):
+    __tablename__ = 'buyer_protection_config'
+    ratio_percent = db.Column(db.Numeric)
+    bias_cents = db.Column(db.Integer)
+    __table_args__ = (
+        CheckConstraint('ratio_percent >= 0'),
+        CheckConstraint('bias_cents >= 0'),
+        )

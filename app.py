@@ -1,9 +1,9 @@
 from flask import Flask, jsonify, make_response
 from web.routes import web_bp
-from api.routes import api_bp
 from database.database import db, init_database
 from flask_login import LoginManager
 from database.models import *
+from .api import api_bp
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '12345'
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///../database/database.db"
