@@ -206,18 +206,18 @@ class Listing(db.Model):
         "polymorphic_identity": "listing",
     }
     # ne fonctionne pas
-    #@validates('photos').      
-    #def validate_photos(self, key, photos):
-        #if not (1 <= len(photos) <= 12):
-            #raise ValueError("Une annonce doit avoir entre 1 et 12 photos.")
+    @validates('photos')     
+    def validate_photos(self, key, photos):
+        if not (1 <= len(photos) <= 12):
+            raise ValueError("Une annonce doit avoir entre 1 et 12 photos.")
         # Vérifier qu'il n'y a qu'une seule miniature
-        #thumbnails = [p for p in photos if p.is_thumbnail]
-        #if len(thumbnails) > 1:
-            #raise ValueError("Une annonce ne peut avoir qu'une seule miniature.")
+        thumbnails = [p for p in photos if p.is_thumbnail]
+        if len(thumbnails) > 1:
+            raise ValueError("Une annonce ne peut avoir qu'une seule miniature.")
         # Si aucune miniature, définir la première automatiquement
-        #if len(thumbnails) == 0 and photos:
-            #photos[0].is_thumbnail = True
-        #return photos
+        if len(thumbnails) == 0 and photos:
+            photos[0].is_thumbnail = True
+        return photos
 
     def to_dict(self):
         return {
