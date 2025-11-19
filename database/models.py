@@ -11,7 +11,7 @@ from datetime import datetime
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
     email = db.Column(db.String(254), primary_key=True)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
-    credits_cents = db.Column(db.Integer)
+    credits_cents = db.Column(db.Integer, nullable= False)
     password = db.Column(db.String(200), nullable=False)
 
     # One-to-many: a user has many addresses
@@ -36,7 +36,7 @@ class User(UserMixin, db.Model):
 class Address(db.Model):
     __tablename__ = 'addresses'
     id = db.Column(db.Integer, primary_key=True)
-    line1 = db.Column(db.String(200))
+    line1 = db.Column(db.String(200), nullable=False)
     line2 = db.Column(db.String(200), nullable=True)
     city = db.Column(db.String(100), nullable=False)
     postal_code = db.Column(db.String(20), nullable=False)
@@ -66,12 +66,15 @@ class CreditTxnType(enum.Enum):
 class CreditTnx(db.Model):
     __tablename__ = 'credits'
     id = db.Column(db.Integer, primary_key=True)
-    type = db.Column(db.Enum(CreditTxnType))
-    amount_cents = db.Column(db.Integer)
-    balance_after_cents = db.Column(db.Integer)
-    related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchase.id'), nullable=True)
+    type = db.Column(db.Enum(CreditTxnType), nullable=False)
+    amount_cents = db.Column(db.Integer, nullable=False)
+    balance_after_cents = db.Column(db.Integer, nullable=False)
+    related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchase.id'))
     purchase = db.relationship('Purchase', backref='creditTnx')
-    created_at = db.Column(db.DateTime)
+    created_at = db.Column(
+        db.Text(),
+        nullable=False,
+        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
     __table_args__ = (
         CheckConstraint('balance_after_cents >= 0'),
         )
@@ -88,22 +91,25 @@ class Purchase(db.Model):
     __tablename__ = 'purchases'
     id = db.Column(db.Integer, primary_key=True)
 
-    listing_id = db.Column(db.Integer, db.ForeignKey('listing.id'))
+    listing_id = db.Column(db.Integer, db.ForeignKey('listing.id'), nullable=False)
     listing = db.relationship('Listing', backref='purchase')
 
-    buyer_email = db.Column(db.String(254), db.ForeignKey('users.email'))
+    buyer_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
     seller_email = db.Column(db.String(254), db.ForeignKey('users.email'))
 
     buyer = db.relationship("User", foreign_keys=[buyer_email], backref="purchases_as_buyer")
     seller = db.relationship("User", foreign_keys=[seller_email], backref="purchases_as_seller")
 
-    item_price_cents = db.Column(db.Integer)
-    shipping_cents = db.Column(db.Integer)
-    insurance_part_cents = db.Column(db.Integer)
-    total_cents = db.Column(db.Integer)
-    address = db.Column(db.PickleType(Address))
-    status = db.Column(db.Enum(PurchaseStatus))
-    created_at = db.Column(db.DateTime)
+    item_price_cents = db.Column(db.Integer, nullable=False)
+    shipping_cents = db.Column(db.Integer, nullable=False)
+    insurance_part_cents = db.Column(db.Integer, nullable=False)
+    total_cents = db.Column(db.Integer, nullable=False)
+    address = db.Column(db.PickleType(Address), nullable=False)
+    status = db.Column(db.Enum(PurchaseStatus), nullable=False)
+    created_at = db.Column(
+        db.Text(),
+        nullable=False,
+        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     def to_dict(self):
         return {
@@ -195,29 +201,31 @@ class Listing(db.Model):
     status = db.Column(
         Enum(ListingStatus, name="listing_status"),
         nullable=False)
-    photos = db.relationship('Photo', backref='listing')
+    photos = db.relationship('Photo', backref='listing', cascade="all, delete-orphan")
     created_at = db.Column(
         db.Text(),
         nullable=False,
         default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    
+    # créer l'héritage pour ListingWithTotals
     type = db.Column(db.String(50))
     __mapper_args__ = {
         "polymorphic_on": type,
         "polymorphic_identity": "listing",
     }
-    # ne fonctionne pas
-    @validates('photos')     
-    def validate_photos(self, key, photos):
-        if not (1 <= len(photos) <= 12):
-            raise ValueError("Une annonce doit avoir entre 1 et 12 photos.")
-        # Vérifier qu'il n'y a qu'une seule miniature
-        thumbnails = [p for p in photos if p.is_thumbnail]
+    
+    def validate_photos(self):
+        if not (1 <= len(self.photos) <= 12):
+            raise ValueError("A listing must have between 1 and 12 photos.")    
+        
+        # Max 1 thumbnail
+        thumbnails = [p for p in self.photos if p.is_thumbnail]
         if len(thumbnails) > 1:
             raise ValueError("Une annonce ne peut avoir qu'une seule miniature.")
-        # Si aucune miniature, définir la première automatiquement
-        if len(thumbnails) == 0 and photos:
-            photos[0].is_thumbnail = True
-        return photos
+        
+        # Si aucune thumbnail → mettre le premier par défaut
+        if len(thumbnails) == 0 and self.photos:
+            self.photos[0].is_thumbnail = True
 
     def to_dict(self):
         return {
@@ -229,7 +237,7 @@ class Listing(db.Model):
             'shipping_cents': self.shipping_cents,
             'category_id': self.category_id,
             'status': self.status.value,
-            'photos': [photo.url for photo in self.photos],
+            'photos': [{'url': p.url, 'is_thumbnail': p.is_thumbnail} for p in self.photos],
             'created_at': self.created_at
         }
 
@@ -275,8 +283,8 @@ class UploadedPhotos(db.Model):
     
 class BuyerProtectionConfig(db.Model):
     __tablename__ = 'buyer_protection_config'
-    ratio_percent = db.Column(db.Numeric)
-    bias_cents = db.Column(db.Integer)
+    ratio_percent = db.Column(db.Numeric, nullable=False)
+    bias_cents = db.Column(db.Integer, nullable=False)
     __table_args__ = (
         CheckConstraint('ratio_percent >= 0'),
         CheckConstraint('bias_cents >= 0'),
