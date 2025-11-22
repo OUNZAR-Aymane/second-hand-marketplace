@@ -63,7 +63,7 @@ class CreditTxnType(enum.Enum):
     REFUND = "refund"
     SALE_PAYOUT = "sale_payout"
 
-class CreditTnx(db.Model):
+class CreditTxn(db.Model):
     __tablename__ = 'credits'
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.Enum(CreditTxnType))
@@ -72,6 +72,17 @@ class CreditTnx(db.Model):
     related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchase.id'), nullable=True)
     purchase = db.relationship('Purchase', backref='creditTnx')
     created_at = db.Column(db.DateTime)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'type': self.type.value,
+            'amount_cents': self.amount_cents,
+            'balance_after_cents': self.balance_after_cents,
+            'related_purchase_id': self.related_purchase_id,
+            'created_at': self.created_at.isoformat()
+        }
+    
     __table_args__ = (
         CheckConstraint('balance_after_cents >= 0'),
         )
