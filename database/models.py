@@ -37,7 +37,7 @@ class Address(db.Model):
     __tablename__ = 'addresses'
     id = db.Column(db.Integer, primary_key=True)
     line1 = db.Column(db.String(200), nullable=False)
-    line2 = db.Column(db.String(200), nullable=True)
+    line2 = db.Column(db.String(200))
     city = db.Column(db.String(100), nullable=False)
     postal_code = db.Column(db.String(20), nullable=False)
     user_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
@@ -71,8 +71,10 @@ class CreditTxn(db.Model):
     balance_after_cents = db.Column(db.Integer, nullable=False)
     related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchase.id'))
     purchase = db.relationship('Purchase', backref='creditTnx')
-<<<<<<< HEAD
-    created_at = db.Column(db.DateTime)
+    created_at = db.Column(
+        db.Text(),
+        nullable=False,
+        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     def to_dict(self):
         return {
@@ -84,12 +86,6 @@ class CreditTxn(db.Model):
             'created_at': self.created_at.isoformat()
         }
     
-=======
-    created_at = db.Column(
-        db.Text(),
-        nullable=False,
-        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
->>>>>>> 4a512da7fcf82adb84d56b443db7a08d58eec129
     __table_args__ = (
         CheckConstraint('balance_after_cents >= 0'),
         )
@@ -110,7 +106,7 @@ class Purchase(db.Model):
     listing = db.relationship('Listing', backref='purchase')
 
     buyer_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
-    seller_email = db.Column(db.String(254), db.ForeignKey('users.email'))
+    seller_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
 
     buyer = db.relationship("User", foreign_keys=[buyer_email], backref="purchases_as_buyer")
     seller = db.relationship("User", foreign_keys=[seller_email], backref="purchases_as_seller")
