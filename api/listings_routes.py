@@ -31,6 +31,7 @@ def create_listing():
     )
     db.session.add(new_listing)
     try:
+        new_listing.validate_photos()
         db.session.commit()
     except Exception as e:
         db.session.rollback()
@@ -76,6 +77,7 @@ def update_listing(listing_id):
     listing.created_at = listing.created_at
     db.session.add(listing)
     try:
+        listing.validate_photos()
         db.session.commit() 
     except Exception as e:
         db.session.rollback()
