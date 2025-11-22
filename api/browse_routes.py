@@ -1,6 +1,51 @@
 from flask import Blueprint, jsonify, request, Response
+from sqlalchemy import asc, desc
 from werkzeug.security import generate_password_hash
 from database.models import *
 from database.database import db
 from datetime import timezone, datetime
 from api.config import api_bp, ADMIN_EMAIL
+
+@api_bp.route('/browse/listings', methods=['GET'])
+def browse_listings():
+    q = request.args.get('q').lower() if request.args.get('q') else None
+    category_id = request.args.get('category_id')
+    min_price_cents = request.args.get('min_price_cents')
+    max_price_cents = request.args.get('max_price_cents')
+    min_total_cents = request.args.get('min_total_cents')
+    max_total_cents = request.args.get('max_total_cents')
+    sort = request.args.get('sort')
+    order = request.args.get('order')
+    page = request.args.get('page', type=int)
+    page_size = request.args.get('page_size', type=int)
+    listings_query = Listing.query.filter_by(status=ListingStatus.ACTIVE)
+    if q:
+        listings_query = listings_query.filter(Listing.title.like(f'%{q}%') | Listing.description.like(f'%{q}%'))
+    if category_id:
+        listings_query = listings_query.filter_by(category_id=category_id)
+    if min_price_cents:
+        listings_query = listings_query.filter(Listing.price_cents >= int(min_price_cents))
+    if max_price_cents:
+        listings_query = listings_query.filter(Listing.price_cents <= int(max_price_cents))
+    if min_total_cents:
+        listings_query = listings_query.filter((Listing.price_cents + Listing.shipping_cents) >= int(min_total_cents))
+    if max_total_cents:
+        listings_query = listings_query.filter((Listing.price_cents + Listing.shipping_cents) <= int(max_total_cents))
+    if sort in ['price', 'total']:
+        if sort == 'price':
+            sort_column = Listing.price_cents       
+        else:
+            sort_column = Listing.price_cents + Listing.shipping_cents
+        if order == 'desc':
+            listings_query = listings_query.order_by(desc(sort_column))
+        else:
+            listings_query = listings_query.order_by(asc(sort_column))
+    else:
+        listings_query = listings_query.order_by(asc(Listing.id))
+    if page and page_size:
+        listings_paginated = listings_query.paginate(page=page, per_page=page_size, error_out=False)
+        listings = listings_paginated.items
+    else:
+        listings = listings_query.all()
+    listings_dicts = [listing.to_dict() for listing in listings]
+    return jsonify({'items': listings_dicts, 'total': len(listings_dicts), 'page': page, 'page_size': page_size}), 200
