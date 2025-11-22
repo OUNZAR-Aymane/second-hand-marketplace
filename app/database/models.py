@@ -1,4 +1,5 @@
-from database.database import db
+from typing import List
+from .database import db
 from sqlalchemy import CheckConstraint, func
 from sqlalchemy.orm import validates
 import enum
@@ -7,6 +8,13 @@ from flask_login import UserMixin
 from sqlalchemy import Enum
 import pytz
 from datetime import datetime
+
+def normalize_email_value(email: str) -> str:
+    try:
+        return validate_email(email, check_deliverability=False).email
+    except EmailNotValidError as exc:
+        raise ValueError(f"Invalid email: {exc}")
+
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
@@ -25,11 +33,7 @@ class User(UserMixin, db.Model):
         )
     @validates("email")
     def validate_email(self, key, email):
-        try:
-            v = validate_email(email, check_deliverability=False)
-            return v.email  # normalized form
-        except EmailNotValidError as e:
-            raise ValueError(f"Invalid email: {e}")
+        return normalize_email_value(email)
 
 
 
@@ -56,6 +60,11 @@ class Address(db.Model):
         CheckConstraint(func.char_length(line1) >= 1),
         CheckConstraint(func.char_length(city) >= 1),
         CheckConstraint(func.char_length(postal_code) >= 1))
+    
+    @validates("user_email")
+    def validate_email(self, key, user_email):
+        return normalize_email_value(user_email)
+    
 
 class CreditTxnType(enum.Enum):
     TOPUP = "topup"
@@ -69,8 +78,8 @@ class CreditTxn(db.Model):
     type = db.Column(db.Enum(CreditTxnType), nullable=False)
     amount_cents = db.Column(db.Integer, nullable=False)
     balance_after_cents = db.Column(db.Integer, nullable=False)
-    related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchase.id'))
-    purchase = db.relationship('Purchase', backref='creditTnx')
+    related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchases.id'))
+    purchase = db.relationship('Purchase', backref='credits')
     created_at = db.Column(
         db.Text(),
         nullable=False,
@@ -83,7 +92,7 @@ class CreditTxn(db.Model):
             'amount_cents': self.amount_cents,
             'balance_after_cents': self.balance_after_cents,
             'related_purchase_id': self.related_purchase_id,
-            'created_at': self.created_at.isoformat()
+            'created_at': self.created_at
         }
     
     __table_args__ = (
@@ -102,8 +111,8 @@ class Purchase(db.Model):
     __tablename__ = 'purchases'
     id = db.Column(db.Integer, primary_key=True)
 
-    listing_id = db.Column(db.Integer, db.ForeignKey('listing.id'), nullable=False)
-    listing = db.relationship('Listing', backref='purchase')
+    listing_id = db.Column(db.Integer, db.ForeignKey('listings.id'), nullable=False)
+    listing = db.relationship('Listing', backref='purchases')
 
     buyer_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
     seller_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
@@ -115,7 +124,8 @@ class Purchase(db.Model):
     shipping_cents = db.Column(db.Integer, nullable=False)
     insurance_part_cents = db.Column(db.Integer, nullable=False)
     total_cents = db.Column(db.Integer, nullable=False)
-    address = db.Column(db.PickleType(Address), nullable=False)
+    address_id = db.Column(db.Integer, db.ForeignKey('addresses.id'), nullable=False)
+    address = db.relationship('Address', backref='purchases')
     status = db.Column(db.Enum(PurchaseStatus), nullable=False)
     created_at = db.Column(
         db.Text(),
@@ -136,8 +146,15 @@ class Purchase(db.Model):
             'status': self.status.value,
             'created_at': self.created_at.isoformat()
         }
-
-
+    
+    @validates("buyer_email")
+    def validate_email(self, key, buyer_email):
+        return normalize_email_value(buyer_email)
+    
+    @validates("seller_email")
+    def validate_email(self, key, seller_email):
+        return normalize_email_value(seller_email)
+    
     __table_args__ = (
         CheckConstraint('item_price_cents >= 0'),
         CheckConstraint('shipping_cents >= 0'),
@@ -154,7 +171,7 @@ class Category(db.Model):
         nullable=False)
     parent_id = db.Column(
         db.Integer,
-        db.ForeignKey('category.id'),
+        db.ForeignKey('categories.id'),
         db.CheckConstraint("parent_id IS NULL OR parent_id >= 1"))
     
     def to_dict(self):
@@ -174,7 +191,7 @@ class Photo(db.Model):
     is_thumbnail = db.Column(
         db.Boolean,
         nullable=False)
-    listing_id = db.Column(db.Integer, db.ForeignKey('listing.id'), nullable=False)
+    listing_id = db.Column(db.Integer, db.ForeignKey('listings.id'), nullable=False)
 
 
 class ListingStatus(enum.Enum):
@@ -186,7 +203,7 @@ class ListingStatus(enum.Enum):
 class Listing(db.Model):
     __tablename__ = 'listings'
     id = db.Column(db.Integer, primary_key=True)
-    seller_email = db.Column(db.String(254), db.ForeignKey('users.email'))
+    seller_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
     seller = db.relationship('User', backref='listings')
     title = db.Column(
         db.String(140),
@@ -206,7 +223,7 @@ class Listing(db.Model):
         nullable=False)
     category_id = db.Column(
         db.Integer,
-        db.ForeignKey('category.id'),
+        db.ForeignKey('categories.id'),
         nullable=False)
     category = db.relationship('Category', backref='listings')
     status = db.Column(
@@ -224,7 +241,7 @@ class Listing(db.Model):
         "polymorphic_on": type,
         "polymorphic_identity": "listing",
     }
-    
+
     def validate_photos(self):
         if not (1 <= len(self.photos) <= 12):
             raise ValueError("A listing must have between 1 and 12 photos.")    
@@ -253,21 +270,14 @@ class Listing(db.Model):
         }
 
     @validates('seller_email')
-    def validate_seller_email(self, key, value):
-        """
-        Vérifie que l'adresse e-mail est conforme à RFC 5322 (ex: user@example.com).
-        """
-        try:
-            valid = validate_email(value)  # Vérifie la syntaxe + normalise
-            return valid.email  # retourne l’adresse normalisée
-        except EmailNotValidError as e:
-            raise ValueError(f"Adresse e-mail invalide : {e}")
+    def validate_email(self, key, seller_email):
+        return normalize_email_value(seller_email)
     
 
 
 class ListingWithTotals(db.Model):
     __tablename__ = 'listings_with_totals'
-    id = db.Column(db.Integer, db.ForeignKey('listing.id'), primary_key=True)
+    id = db.Column(db.Integer, db.ForeignKey('listings.id'), primary_key=True)
     insurance_part_cents = db.Column(
         db.Integer,
         db.CheckConstraint('insurance_part_cents >= 0', name='check_insurance_non_negative'),
@@ -294,6 +304,7 @@ class UploadedPhotos(db.Model):
     
 class BuyerProtectionConfig(db.Model):
     __tablename__ = 'buyer_protection_config'
+    id = db.Column(db.Integer, primary_key=True)
     ratio_percent = db.Column(db.Numeric, nullable=False)
     bias_cents = db.Column(db.Integer, nullable=False)
     __table_args__ = (

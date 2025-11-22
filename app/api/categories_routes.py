@@ -1,9 +1,7 @@
-from flask import Blueprint, jsonify, request, Response
-from werkzeug.security import generate_password_hash
-from database.models import *
-from database.database import db
-from datetime import timezone, datetime
-from api.config import api_bp, ADMIN_EMAIL
+from flask import jsonify, request, Response
+from ..database.models import Category, User, Listing
+from ..database.database import db
+from .config import api_bp, ADMIN_EMAIL
 
 @api_bp.route('/categories', methods=['GET'])
 def get_categories():
@@ -13,8 +11,7 @@ def get_categories():
 @api_bp.route('/categories', methods=['POST'])
 def create_category():
     user_email = request.headers.get('X-User-Email')
-    user = User.query.filter_by(email=user_email).first()
-    if not user_email or not user:
+    if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if user_email != ADMIN_EMAIL:
         return jsonify({'error': 'Forbidden: admin only'}), 403
@@ -37,8 +34,7 @@ def create_category():
 @api_bp.route('/categories/<int:category_id>', methods=['DELETE'])
 def delete_category(category_id):
     user_email = request.headers.get('X-User-Email')
-    user = User.query.filter_by(email=user_email).first()
-    if not user_email or not user:
+    if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if user_email != ADMIN_EMAIL:
         return jsonify({'error': 'Forbidden: admin only'}), 403

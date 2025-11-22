@@ -1,10 +1,8 @@
 import hashlib
-from flask import Blueprint, jsonify, request, Response, url_for, send_file
-from werkzeug.security import generate_password_hash
-from database.models import *
-from database.database import db
-from datetime import timezone, datetime
-from api.config import api_bp, ADMIN_EMAIL
+from flask import jsonify, request, url_for, send_file
+from ..database.models import User
+from ..database.database import db
+from .config import api_bp
 from werkzeug.datastructures import FileStorage
 import os
 import imghdr

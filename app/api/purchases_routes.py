@@ -1,10 +1,8 @@
-from flask import Blueprint, jsonify, request, Response
-from graphene import Decimal
-from werkzeug.security import generate_password_hash
-from database.models import *
-from database.database import db
+from flask import jsonify, request, Response
+from ..database.models import User, Purchase, Listing, ListingStatus, BuyerProtectionConfig, Address, PurchaseStatus, CreditTxn, CreditTxnType
+from ..database.database import db
 from datetime import timezone, datetime
-from api.config import api_bp, ADMIN_EMAIL
+from .config import api_bp, ADMIN_EMAIL
 
 def round_half_up(x):
     if x%1<0.5:
@@ -55,6 +53,8 @@ def create_purchase():
     total_cents = item_price_cents + shipping_cents + insurance_part_cents
     address_id = data.get('address_id')
     address = Address.query.filter_by(id=address_id).first()
+    if not address:
+        return jsonify({'error': 'Not found'}), 404
     status = PurchaseStatus.PAID
     new_purchase = Purchase(
         listing_id=listing.id,
@@ -64,16 +64,30 @@ def create_purchase():
         shipping_cents=shipping_cents,
         insurance_part_cents=insurance_part_cents,
         total_cents=total_cents,
-        address=address,
+        address_id=address.id,
         status=status,
-        created_at=datetime.now(timezone.utc)
+        created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     )
     listing.status = ListingStatus.SOLD
     user.credits_cents -= total_cents
     seller = User.query.filter_by(email=seller_email).first()
     seller.credits_cents += item_price_cents + shipping_cents
-    puchase_txn = CreditTxn(CreditTxnType.PURCHASE, -total_cents, user.credits_cents, new_purchase.id, datetime.now(timezone.utc))
-    sale_payout_txn = CreditTxn(CreditTxnType.SALE_PAYOUT, item_price_cents + shipping_cents, seller.credits_cents, new_purchase.id, datetime.now(timezone.utc))
+    puchase_txn = CreditTxn(
+        user_email=user_email,
+        type=CreditTxnType.PURCHASE,
+        amount_cents=-total_cents,
+        balance_after_cents=user.credits_cents,
+        related_purchase_id=new_purchase.id,
+        created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
+    sale_payout_txn = CreditTxn(
+        user_email=seller_email,
+        type=CreditTxnType.SALE_PAYOUT,
+        amount_cents=item_price_cents + shipping_cents,
+        balance_after_cents=seller.credits_cents,
+        related_purchase_id=new_purchase.id,
+        created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
     db.session.add(new_purchase)
     db.session.add(listing)
     db.session.add(user)

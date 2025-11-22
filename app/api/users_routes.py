@@ -1,9 +1,8 @@
-from flask import Blueprint, jsonify, request, Response
+from flask import jsonify, request, Response
 from werkzeug.security import generate_password_hash
-from database.models import *
-from database.database import db
-from datetime import timezone, datetime
-from api.config import api_bp, ADMIN_EMAIL
+from ..database.models import User, Listing, ListingStatus
+from ..database.database import db
+from .config import api_bp, ADMIN_EMAIL
 
 @api_bp.route('/users', methods=['POST'])
 def create_user():
@@ -14,16 +13,16 @@ def create_user():
         return jsonify({"error": "email and password required"}), 400
     user = User.query.filter_by(email=email).first()
     if user:
-            return jsonify({"error": "Conflict: email already exists"}, status=409, mimetype='application/json')
+        return jsonify({"error": "Conflict: email already exists"}), 409
     new_user = User(email=email, credits_cents=0, password=generate_password_hash(password))
     db.session.add(new_user)
     try:
         db.session.commit()
     except Exception as e:
         db.session.rollback()
+        return jsonify({'error': 'Server error', 'detail': str(e)}), 500
     data = {"email": new_user.email, "credits_cents": new_user.credits_cents}
-    resp = jsonify(data), 201
-    return resp
+    return jsonify(data), 201
 
 @api_bp.route('/users/<string:email>', methods=['DELETE'])
 def delete_user(email):

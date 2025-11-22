@@ -1,12 +1,17 @@
-from flask import Flask, jsonify, make_response
-from web.routes import web_bp
-from database.database import db, init_database
+from flask import Flask
+from flask_cors import CORS
+from .database.database import db, init_database
 from flask_login import LoginManager
-from database.models import *
-from .api import api_bp
+from .database.models import User
+from .api.config import api_bp
+from .web.routes import web_bp
+import os
+
 app = Flask(__name__)
+CORS(app)
 app.config['SECRET_KEY'] = '12345'
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///../database/database.db"
+basedir = os.path.abspath(os.path.dirname(__file__))
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{os.path.join(basedir, 'database', 'database.db')}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app) 

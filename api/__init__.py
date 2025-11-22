@@ -1,9 +1,0 @@
-import addresses_routes
-import users_routes
-import browse_routes
-import categories_routes
-import purchases_routes
-import listings_routes
-import config_routes
-import credits_routes
-import photos_routes

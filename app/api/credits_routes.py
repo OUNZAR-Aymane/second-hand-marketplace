@@ -1,10 +1,9 @@
-from flask import Blueprint, jsonify, request, Response
+from flask import jsonify, request
 from sqlalchemy import desc
-from werkzeug.security import generate_password_hash
-from database.models import *
-from database.database import db
+from ..database.models import User, CreditTxn, CreditTxnType, Purchase
+from ..database.database import db
 from datetime import timezone, datetime
-from api.config import api_bp, ADMIN_EMAIL
+from .config import api_bp
 
 @api_bp.route('/credits/topup', methods=['POST'])
 def add_topup():
@@ -17,7 +16,13 @@ def add_topup():
     amount_cents = request.get_json().get('amount_cents')
     if amount_cents > 0:
         user.credits_cents += amount_cents
-        topup_txn = CreditTxn(CreditTxnType.TOPUP, amount_cents, user.credits_cents, None, datetime.now(timezone.utc))
+        topup_txn = CreditTxn(
+            type=CreditTxnType.TOPUP,
+            amount_cents=amount_cents,
+            balance_after_cents=user.credits_cents,
+            related_purchase_id=None,
+            created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        )
         db.session.add(user)
         db.session.add(topup_txn)
         try:
