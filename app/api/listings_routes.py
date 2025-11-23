@@ -1,5 +1,5 @@
 from flask import jsonify, request, Response
-from ..database.models import User, Listing, ListingStatus
+from ..database.models import User, Listing, ListingStatus, Photo
 from ..database.database import db
 from datetime import timezone, datetime
 from .config import api_bp, ADMIN_EMAIL
@@ -16,7 +16,8 @@ def create_listing():
     price_cents = data.get("price_cents")
     shipping_cents = data.get("shipping_cents")
     category_id = data.get("category_id")
-    photos = data.get("photos", [])
+    photos_data = data.get("photos", [])
+    photos = [Photo(url=p['url'], is_thumbnail=p['is_thumbnail']) for p in photos_data]
     new_listing = Listing(
         seller_email=user_email,
         title=title,
@@ -26,7 +27,7 @@ def create_listing():
         category_id=category_id,
         status=ListingStatus.ACTIVE,
         photos=photos,
-        created_at=datetime.now(timezone.utc).isoformat() 
+        created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     )
     db.session.add(new_listing)
     try:
@@ -52,9 +53,12 @@ def get_listing(listing_id):
 @api_bp.route('/listings/<int:listing_id>', methods=['PUT'])
 def update_listing(listing_id):
     user_email = request.headers.get('X-User-Email')
-    user = User.query.filter_by(email=user_email).first()
-    if not user_email or not user:
+    if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+    if user_email!= ADMIN_EMAIL:
+        user = User.query.filter_by(email=user_email).first()
+        if not user:
+            return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     listing = Listing.query.filter_by(id=listing_id).first()
     if not listing:
         return jsonify({'error': 'Not found'}), 404
@@ -66,14 +70,29 @@ def update_listing(listing_id):
     if listing.status != ListingStatus.ACTIVE:
         return jsonify({'error': 'Bad request: listing not active'}), 400
     data = request.get_json()
-    listing.title = data.get("title", listing.title)
-    listing.description = data.get("description", listing.description)
-    listing.price_cents = data.get("price_cents", listing.price_cents)
-    listing.shipping_cents = data.get("shipping_cents", listing.shipping_cents)
-    listing.category_id = data.get("category_id", listing.category_id)
-    listing.status = ListingStatus(data.get("status", listing.status.value))
-    listing.photos = data.get("photos", listing.photos)
-    listing.created_at = listing.created_at
+    
+    # All mutable fields must be provided; missing fields are cleared/overwritten
+    if "title" not in data:
+        return jsonify({'error': 'Bad request: title is required'}), 400
+    if "price_cents" not in data:
+        return jsonify({'error': 'Bad request: price_cents is required'}), 400
+    if "shipping_cents" not in data:
+        return jsonify({'error': 'Bad request: shipping_cents is required'}), 400
+    if "category_id" not in data:
+        return jsonify({'error': 'Bad request: category_id is required'}), 400
+    if "photos" not in data:
+        return jsonify({'error': 'Bad request: photos is required'}), 400
+    
+    listing.title = data["title"]
+    listing.description = data.get("description")  # Optional field, can be None
+    listing.price_cents = data["price_cents"]
+    listing.shipping_cents = data["shipping_cents"]
+    listing.category_id = data["category_id"]
+    
+    # Replace photos array entirely
+    photos_data = data["photos"]
+    listing.photos = [Photo(url=p['url'], is_thumbnail=p['is_thumbnail']) for p in photos_data]
+    
     db.session.add(listing)
     try:
         listing.validate_photos()

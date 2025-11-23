@@ -1,7 +1,7 @@
 from flask import jsonify, request
 from sqlalchemy import asc, desc
-from ..database.models import Listing, ListingStatus
-from .config import api_bp
+from ..database.models import BuyerProtectionConfig, Listing, ListingStatus
+from .config import api_bp, round_half_up
 
 @api_bp.route('/browse/listings', methods=['GET'])
 def browse_listings():
@@ -44,5 +44,18 @@ def browse_listings():
         listings = listings_paginated.items
     else:
         listings = listings_query.all()
-    listings_dicts = [listing.to_dict() for listing in listings]
+    listings_dicts = []
+    for listing in listings:
+        item_price_cents = listing.price_cents
+        shipping_cents = listing.shipping_cents
+        buyer_protection_config = BuyerProtectionConfig.query.first()
+        b = buyer_protection_config.bias_cents
+        r = buyer_protection_config.ratio_percent
+        percent_part = round_half_up(item_price_cents * r / 100)
+        insurance_part_cents = int(percent_part) + b
+        total_cents = item_price_cents + shipping_cents + insurance_part_cents
+        listing_dict = listing.to_dict()
+        listing_dict['insurance_part_cents'] = insurance_part_cents
+        listing_dict['total_cents'] = total_cents
+        listings_dicts.append(listing_dict)
     return jsonify({'items': listings_dicts, 'total': len(listings_dicts), 'page': page, 'page_size': page_size}), 200

@@ -1,4 +1,5 @@
 import requests
+import time
 try:
     from .utils import BaseTestCase, BASE_URL
 except ImportError:
@@ -20,7 +21,7 @@ class TestListings(BaseTestCase):
             "price_cents": 1000,
             "shipping_cents": 500,
             "category_id": 1,
-            "photos": [{"url": "http://example.com/photo.jpg", "is_thumbnail": True}]
+            "photos": [{"url": f"http://example.com/photo_{int(time.time())}_{int(time.perf_counter()*1000)}.jpg", "is_thumbnail": True}]
         }
         response = requests.post(f"{BASE_URL}/api/listings", json=data)
         self.log_response(response)
@@ -52,7 +53,7 @@ class TestListings(BaseTestCase):
             "price_cents": 1200,
             "shipping_cents": 600,
             "category_id": cat_id,
-            "photos": [{"url": "http://example.com/photo2.jpg", "is_thumbnail": True}]
+            "photos": [{"url": f"http://example.com/photo2_{int(time.time())}_{int(time.perf_counter()*1000)}.jpg", "is_thumbnail": True}]
         }
         response = requests.put(f"{BASE_URL}/api/listings/{listing_id}", json=data, headers=self.seller_headers)
         self.log_response(response)
@@ -90,7 +91,7 @@ class TestListings(BaseTestCase):
             "price_cents": 1200,
             "shipping_cents": 600,
             "category_id": cat_id,
-            "photos": [{"url": "http://example.com/photo2.jpg", "is_thumbnail": True}]
+            "photos": [{"url": f"http://example.com/photo2_{int(time.time())}_{int(time.perf_counter()*1000)}.jpg", "is_thumbnail": True}]
         }
         # Try to update as user (not owner)
         response = requests.put(f"{BASE_URL}/api/listings/{listing_id}", json=data, headers=self.user_headers)
@@ -107,7 +108,7 @@ class TestListings(BaseTestCase):
             "price_cents": 1200,
             "shipping_cents": 600,
             "category_id": cat_id,
-            "photos": [{"url": "http://example.com/photo2.jpg", "is_thumbnail": True}]
+            "photos": [{"url": f"http://example.com/photo2_{int(time.time())}_{int(time.perf_counter()*1000)}.jpg", "is_thumbnail": True}]
         }
         response = requests.put(f"{BASE_URL}/api/listings/999999", json=data, headers=self.seller_headers)
         self.log_response(response)

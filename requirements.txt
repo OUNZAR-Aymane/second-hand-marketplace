@@ -2,6 +2,5 @@ flask
 flask-sqlalchemy
 flask-login
 email_validator
-pytz
 flask-cors
 requests

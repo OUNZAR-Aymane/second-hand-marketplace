@@ -2,13 +2,7 @@ from flask import jsonify, request, Response
 from ..database.models import User, Purchase, Listing, ListingStatus, BuyerProtectionConfig, Address, PurchaseStatus, CreditTxn, CreditTxnType
 from ..database.database import db
 from datetime import timezone, datetime
-from .config import api_bp, ADMIN_EMAIL
-
-def round_half_up(x):
-    if x%1<0.5:
-        return int(x)
-    return int(x) + 1
-
+from .config import api_bp, ADMIN_EMAIL, round_half_up
 @api_bp.route('/purchases', methods=['GET'])
 def get_purchases():
     user_email = request.headers.get('X-User-Email')
@@ -73,7 +67,6 @@ def create_purchase():
     seller = User.query.filter_by(email=seller_email).first()
     seller.credits_cents += item_price_cents + shipping_cents
     puchase_txn = CreditTxn(
-        user_email=user_email,
         type=CreditTxnType.PURCHASE,
         amount_cents=-total_cents,
         balance_after_cents=user.credits_cents,
@@ -81,7 +74,6 @@ def create_purchase():
         created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     )
     sale_payout_txn = CreditTxn(
-        user_email=seller_email,
         type=CreditTxnType.SALE_PAYOUT,
         amount_cents=item_price_cents + shipping_cents,
         balance_after_cents=seller.credits_cents,
@@ -132,25 +124,29 @@ def declare_purchase(purchase_id):
         return jsonify({'error': 'Not found'}), 404
     if purchase.buyer_email != user.email:
         return jsonify({'error': 'Forbidden: not owner'}), 403
-    
     if purchase.status == PurchaseStatus.CLOSED or purchase.status == PurchaseStatus.REFUNDED:
         return jsonify({'error': 'Conflict: purchase is already terminal'}), 409
     else:
         status = request.get_json().get('status')
         if status == 'OK':
             purchase.status = PurchaseStatus.CLOSED
+            db.session.add(purchase)
         elif status == 'NOT_RECEIVED' or status == 'NOT_AS_DESCRIBED':
             user.credits_cents += purchase.item_price_cents + purchase.shipping_cents
-            refund_txn = CreditTxn(CreditTxnType.REFUND, purchase.item_price_cents + purchase.shipping_cents, user.credits_cents, purchase.id, datetime.now(timezone.utc))
+            refund_txn = CreditTxn(type=CreditTxnType.REFUND, 
+                                   amount_cents=purchase.item_price_cents + purchase.shipping_cents,
+                                    balance_after_cents=user.credits_cents,
+                                    related_purchase_id=purchase.id,
+                                    created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
             purchase.status = PurchaseStatus.REFUNDED
             db.session.add(user)
             db.session.add(refund_txn)
             db.session.add(purchase)
-            try :
-                db.session.commit()
-            except Exception as e:
-                db.session.rollback()
-                return jsonify({'error': 'Server error', 'detail': str(e)}), 500
-            return Response(status=200)
+        try :
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({'error': 'Server error', 'detail': str(e)}), 500
+        return Response(status=200)
 
         

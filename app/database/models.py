@@ -1,4 +1,3 @@
-from typing import List
 from .database import db
 from sqlalchemy import CheckConstraint, func
 from sqlalchemy.orm import validates
@@ -6,8 +5,7 @@ import enum
 from email_validator import validate_email, EmailNotValidError
 from flask_login import UserMixin
 from sqlalchemy import Enum
-import pytz
-from datetime import datetime
+from datetime import timezone, datetime
 
 def normalize_email_value(email: str) -> str:
     try:
@@ -83,7 +81,7 @@ class CreditTxn(db.Model):
     created_at = db.Column(
         db.Text(),
         nullable=False,
-        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        default=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     def to_dict(self):
         return {
@@ -130,7 +128,7 @@ class Purchase(db.Model):
     created_at = db.Column(
         db.Text(),
         nullable=False,
-        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        default=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     def to_dict(self):
         return {
@@ -144,15 +142,15 @@ class Purchase(db.Model):
             'total_cents': self.total_cents,
             'address': self.address.to_dict(),
             'status': self.status.value,
-            'created_at': self.created_at.isoformat()
+            'created_at': self.created_at
         }
     
     @validates("buyer_email")
-    def validate_email(self, key, buyer_email):
+    def validate_buyer_email(self, key, buyer_email):
         return normalize_email_value(buyer_email)
     
     @validates("seller_email")
-    def validate_email(self, key, seller_email):
+    def validate_seller_email(self, key, seller_email):
         return normalize_email_value(seller_email)
     
     __table_args__ = (
@@ -233,7 +231,7 @@ class Listing(db.Model):
     created_at = db.Column(
         db.Text(),
         nullable=False,
-        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        default=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     
     # créer l'héritage pour ListingWithTotals
     type = db.Column(db.String(50))
@@ -275,7 +273,7 @@ class Listing(db.Model):
     
 
 
-class ListingWithTotals(db.Model):
+class ListingWithTotals(Listing):
     __tablename__ = 'listings_with_totals'
     id = db.Column(db.Integer, db.ForeignKey('listings.id'), primary_key=True)
     insurance_part_cents = db.Column(
