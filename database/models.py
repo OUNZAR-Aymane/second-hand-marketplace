@@ -71,9 +71,13 @@ class CreditTxn(db.Model):
     balance_after_cents = db.Column(db.Integer, nullable=False)
     related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchase.id'))
     purchase = db.relationship('Purchase', backref='creditTnx')
-<<<<<<< HEAD
-    created_at = db.Column(db.DateTime)
-
+    created_at = db.Column(
+        db.Text(),
+        nullable=False,
+        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    __table_args__ = (
+        CheckConstraint('balance_after_cents >= 0'),
+        )
     def to_dict(self):
         return {
             'id': self.id,
@@ -83,16 +87,6 @@ class CreditTxn(db.Model):
             'related_purchase_id': self.related_purchase_id,
             'created_at': self.created_at.isoformat()
         }
-    
-=======
-    created_at = db.Column(
-        db.Text(),
-        nullable=False,
-        default=lambda: datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
->>>>>>> 4a512da7fcf82adb84d56b443db7a08d58eec129
-    __table_args__ = (
-        CheckConstraint('balance_after_cents >= 0'),
-        )
 
 
 class PurchaseStatus(enum.Enum):
