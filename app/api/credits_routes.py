@@ -18,6 +18,7 @@ def add_topup():
         user.credits_cents += amount_cents
         topup_txn = CreditTxn(
             type=CreditTxnType.TOPUP,
+            user_email=user.email,
             amount_cents=amount_cents,
             balance_after_cents=user.credits_cents,
             related_purchase_id=None,
@@ -40,7 +41,7 @@ def get_ledger():
     user = User.query.filter_by(email=user_email).first()
     if not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    txns = CreditTxn.query.join(Purchase, CreditTxn.related_purchase_id == Purchase.id).filter_by(buyer_email=user.email).order_by(desc(CreditTxn.created_at)).all()
+    txns = CreditTxn.query.filter_by(user_email=user.email).order_by(desc(CreditTxn.created_at)).all()
     ledger = []
     for txn in txns:
         ledger.append(txn.to_dict())

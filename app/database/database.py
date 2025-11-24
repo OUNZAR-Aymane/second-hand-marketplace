@@ -4,6 +4,7 @@ db = SQLAlchemy()
 
 
 def init_database():
-    db.create_all()
+    db.drop_all()  # Drop all tables first (for testing)
+    db.create_all()  # Then recreate them
 
 

@@ -1,4 +1,5 @@
 import requests
+import os
 try:
     from .utils import BaseTestCase, BASE_URL
 except ImportError:
@@ -6,11 +7,24 @@ except ImportError:
 
 class TestPhotos(BaseTestCase):
 
-    def _upload_photo(self):
-        # Create a dummy image file
-        files = {'file': ('test.jpg', b'fakeimagecontent', 'image/jpeg')}
-        response = requests.post(f"{BASE_URL}/api/photos", files=files, headers=self.user_headers)
+    def _upload_photo(self, filename='sample.jpg'):
+        # Use actual image file from photo_samples folder
+        photo_path = os.path.join(os.path.dirname(__file__), 'photo_samples', filename)
+        with open(photo_path, 'rb') as f:
+            files = {'file': (filename, f, self._get_mime_type(filename))}
+            response = requests.post(f"{BASE_URL}/api/photos", files=files, headers=self.user_headers)
         return response
+    
+    def _get_mime_type(self, filename):
+        ext = filename.split('.')[-1].lower()
+        mime_types = {
+            'jpg': 'image/jpeg',
+            'jpeg': 'image/jpeg',
+            'png': 'image/png',
+            'webp': 'image/webp',
+            'heic': 'image/heic'
+        }
+        return mime_types.get(ext, 'application/octet-stream')
 
     def test_photos_upload_201(self):
         print("\nTesting Upload Photo - Expecting 201")
@@ -26,15 +40,20 @@ class TestPhotos(BaseTestCase):
 
     def test_photos_upload_401(self):
         print("\nTesting Upload Photo (Unauthorized) - Expecting 401")
-        files = {'file': ('test.jpg', b'fakeimagecontent', 'image/jpeg')}
-        response = requests.post(f"{BASE_URL}/api/photos", files=files)
+        photo_path = os.path.join(os.path.dirname(__file__), 'photo_samples', 'sample.jpg')
+        with open(photo_path, 'rb') as f:
+            files = {'file': ('sample.jpg', f, 'image/jpeg')}
+            response = requests.post(f"{BASE_URL}/api/photos", files=files)
         self.log_response(response)
         self.assertEqual(response.status_code, 401)
 
     def test_photos_upload_415(self):
         print("\nTesting Upload Photo (Unsupported Media Type) - Expecting 415")
-        files = {'file': ('test.txt', b'textcontent', 'text/plain')}
-        response = requests.post(f"{BASE_URL}/api/photos", files=files, headers=self.user_headers)
+        # Use HEIC file as an example of unsupported file type
+        photo_path = os.path.join(os.path.dirname(__file__), 'photo_samples', 'sample.heic')
+        with open(photo_path, 'rb') as f:
+            files = {'file': ('sample.heic', f, 'image/heic')}
+            response = requests.post(f"{BASE_URL}/api/photos", files=files, headers=self.user_headers)
         self.log_response(response)
         self.assertEqual(response.status_code, 415)
 

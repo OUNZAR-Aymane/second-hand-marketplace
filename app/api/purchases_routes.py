@@ -68,6 +68,7 @@ def create_purchase():
     seller.credits_cents += item_price_cents + shipping_cents
     puchase_txn = CreditTxn(
         type=CreditTxnType.PURCHASE,
+        user_email=user.email,
         amount_cents=-total_cents,
         balance_after_cents=user.credits_cents,
         related_purchase_id=new_purchase.id,
@@ -75,6 +76,7 @@ def create_purchase():
     )
     sale_payout_txn = CreditTxn(
         type=CreditTxnType.SALE_PAYOUT,
+        user_email=seller.email,
         amount_cents=item_price_cents + shipping_cents,
         balance_after_cents=seller.credits_cents,
         related_purchase_id=new_purchase.id,
@@ -133,11 +135,12 @@ def declare_purchase(purchase_id):
             db.session.add(purchase)
         elif status == 'NOT_RECEIVED' or status == 'NOT_AS_DESCRIBED':
             user.credits_cents += purchase.item_price_cents + purchase.shipping_cents
-            refund_txn = CreditTxn(type=CreditTxnType.REFUND, 
+            refund_txn = CreditTxn(type=CreditTxnType.REFUND,
+                                   user_email=user.email,
                                    amount_cents=purchase.item_price_cents + purchase.shipping_cents,
-                                    balance_after_cents=user.credits_cents,
-                                    related_purchase_id=purchase.id,
-                                    created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+                                   balance_after_cents=user.credits_cents,
+                                   related_purchase_id=purchase.id,
+                                   created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
             purchase.status = PurchaseStatus.REFUNDED
             db.session.add(user)
             db.session.add(refund_txn)

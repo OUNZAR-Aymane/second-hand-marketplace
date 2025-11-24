@@ -17,7 +17,6 @@ def enforce_size(file: FileStorage):
     file.stream.seek(0)
     return size <= MAX_SIZE
 
-### ChatGPT solution...
 @api_bp.route('/photos', methods=['POST'])
 def upload_photo():
     user_email = request.headers.get('X-User-Email')

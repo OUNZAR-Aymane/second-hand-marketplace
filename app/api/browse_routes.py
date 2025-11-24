@@ -58,4 +58,4 @@ def browse_listings():
         listing_dict['insurance_part_cents'] = insurance_part_cents
         listing_dict['total_cents'] = total_cents
         listings_dicts.append(listing_dict)
-    return jsonify({'items': listings_dicts, 'total': len(listings_dicts), 'page': page, 'page_size': page_size}), 200
+    return jsonify({'items': listings_dicts, 'total_items': len(listings_dicts), 'page': page, 'page_size': page_size}), 200

@@ -74,6 +74,8 @@ class CreditTxn(db.Model):
     __tablename__ = 'credits'
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.Enum(CreditTxnType), nullable=False)
+    user_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
+    user = db.relationship("User", back_populates="credits")
     amount_cents = db.Column(db.Integer, nullable=False)
     balance_after_cents = db.Column(db.Integer, nullable=False)
     related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchases.id'))
@@ -190,6 +192,7 @@ class Photo(db.Model):
         db.Boolean,
         nullable=False)
     listing_id = db.Column(db.Integer, db.ForeignKey('listings.id'), nullable=False)
+    listing = db.relationship('Listing', back_populates='photos')
 
 
 class ListingStatus(enum.Enum):
@@ -227,18 +230,18 @@ class Listing(db.Model):
     status = db.Column(
         Enum(ListingStatus, name="listing_status"),
         nullable=False)
-    photos = db.relationship('Photo', backref='listing', cascade="all, delete-orphan")
+    photos = db.relationship('Photo', back_populates='listing', cascade="all, delete-orphan")
     created_at = db.Column(
         db.Text(),
         nullable=False,
         default=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
-    
+    """
     # créer l'héritage pour ListingWithTotals
     type = db.Column(db.String(50))
     __mapper_args__ = {
         "polymorphic_on": type,
         "polymorphic_identity": "listing",
-    }
+    }"""
 
     def validate_photos(self):
         if not (1 <= len(self.photos) <= 12):
@@ -272,7 +275,7 @@ class Listing(db.Model):
         return normalize_email_value(seller_email)
     
 
-
+"""
 class ListingWithTotals(Listing):
     __tablename__ = 'listings_with_totals'
     id = db.Column(db.Integer, db.ForeignKey('listings.id'), primary_key=True)
@@ -288,8 +291,8 @@ class ListingWithTotals(Listing):
     __mapper_args__ = {
         "polymorphic_identity": "listing_with_totals",
     }
-
-
+"""
+"""
 class UploadedPhotos(db.Model):
     __tablename__ = 'uploaded_photos'
     url = db.Column(
@@ -299,7 +302,7 @@ class UploadedPhotos(db.Model):
     mime_type = db.Column(
         db.Text,
         db.CheckConstraint("mime_type LIKE 'image/%' ", name="check_mime_type"))
-    
+    """
 class BuyerProtectionConfig(db.Model):
     __tablename__ = 'buyer_protection_config'
     id = db.Column(db.Integer, primary_key=True)
