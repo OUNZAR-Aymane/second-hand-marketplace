@@ -3,10 +3,10 @@ import os
 from flask import jsonify, request, url_for, send_file
 from werkzeug.datastructures import FileStorage
 from ..database.models import User
-from ..database.database import db
 from .config import api_bp
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))  # dossier actuel du fichier python
+# Use absolute path from the app directory
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # app/
 UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
 MAX_SIZE = 5 * 1024 * 1024  # 5 MiB
 ALLOWED_EXTENSIONS = {'.jpeg', '.jpg', '.png', '.webp'}
@@ -57,8 +57,8 @@ def upload_photo():
     digest = hashlib.sha256(file_bytes).hexdigest()
     _, ext = os.path.splitext(file.filename.lower())
 
-    # --- Build filename ------------------------------------
-    filename = f"{digest}{ext}"
+    # --- Build filename with user email and hash ----------------------------
+    filename = f"{user_email}-{digest}{ext}"
 
     # --- Save the file ------------------------------------------------------
     os.makedirs(UPLOAD_DIR, exist_ok=True)

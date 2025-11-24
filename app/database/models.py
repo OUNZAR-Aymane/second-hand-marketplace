@@ -75,7 +75,7 @@ class CreditTxn(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.Enum(CreditTxnType), nullable=False)
     user_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
-    user = db.relationship("User", back_populates="credits")
+    user = db.relationship("User", backref="credits")
     amount_cents = db.Column(db.Integer, nullable=False)
     balance_after_cents = db.Column(db.Integer, nullable=False)
     related_purchase_id = db.Column(db.Integer, db.ForeignKey('purchases.id'))

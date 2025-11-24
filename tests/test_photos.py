@@ -26,9 +26,21 @@ class TestPhotos(BaseTestCase):
         }
         return mime_types.get(ext, 'application/octet-stream')
 
-    def test_photos_upload_201(self):
-        print("\nTesting Upload Photo - Expecting 201")
+    def test_photos_upload_jpg_201(self):
+        print("\nTesting Upload Photo (JPG) - Expecting 201")
         response = self._upload_photo()
+        self.log_response(response)
+        self.assertEqual(response.status_code, 201)
+    
+    def test_photos_upload_png_201(self):
+        print("\nTesting Upload Photo (PNG) - Expecting 201")
+        response = self._upload_photo('sample.png')
+        self.log_response(response)
+        self.assertEqual(response.status_code, 201)
+
+    def test_photos_upload_webp_201(self):
+        print("\nTesting Upload Photo (WEBP) - Expecting 201")
+        response = self._upload_photo('sample.webp')
         self.log_response(response)
         self.assertEqual(response.status_code, 201)
 

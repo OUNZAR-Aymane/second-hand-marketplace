@@ -5,7 +5,7 @@ __pycache__/
 *.pyd
 database.db
 *.db
-
+uploads/
 # Flask stuff
 instance/
 .pytest_cache/
@@ -20,3 +20,4 @@ ENV/
 .vscode/
 .idea/
 
+full_openapi.yaml
