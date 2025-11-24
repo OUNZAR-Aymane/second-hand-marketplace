@@ -22,6 +22,9 @@ class BaseTestCase(unittest.TestCase):
         # Register users (ignore 409 if they exist)
         requests.post(f"{BASE_URL}/api/users", json={"email": TEST_USER_EMAIL, "password": TEST_PASSWORD})
         requests.post(f"{BASE_URL}/api/users", json={"email": TEST_SELLER_EMAIL, "password": TEST_PASSWORD})
+        # Buyer protection config setup
+        data = {"ratio_percent": 5.5, "bias_cents": 200}
+        requests.put(f"{BASE_URL}/api/config/buyer-protection", json=data, headers=cls.admin_headers)
 
     def log_response(self, response):
         try:
