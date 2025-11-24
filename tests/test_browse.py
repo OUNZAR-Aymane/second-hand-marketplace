@@ -94,7 +94,7 @@ class TestBrowse(BaseTestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertIn('items', data)
-        self.assertIn('total', data)
+        self.assertIn('total_items', data)
         self.assertGreaterEqual(len(data['items']), 10)  # We created 10 listings
 
     def test_browse_filter_by_search_query(self):
