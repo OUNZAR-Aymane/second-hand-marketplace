@@ -4,6 +4,17 @@ from ..database.database import db
 from datetime import timezone, datetime
 from .config import api_bp, ADMIN_EMAIL
 
+def validate_photos(photos_data):
+    if not (1 <= len(photos_data) <= 12):
+        return jsonify({'error': 'Bad request: listing must have between 1 and 12 photos'}), 400
+    thumbnails = [p for p in photos_data if p.get('is_thumbnail', False)]
+    if len(thumbnails) > 1:
+        return jsonify({'error': 'Bad request: listing can have at most one thumbnail'}), 400
+    # If no thumbnail, set the first photo as thumbnail
+    if len(thumbnails) == 0 and photos_data:
+        photos_data[0]['is_thumbnail'] = True
+    return None
+
 @api_bp.route('/listings', methods=['POST'])    
 def create_listing():
     user_email = request.headers.get('X-User-Email')
@@ -17,21 +28,27 @@ def create_listing():
     shipping_cents = data.get("shipping_cents")
     category_id = data.get("category_id")
     photos_data = data.get("photos", [])
-    photos = [Photo(url=p['url'], is_thumbnail=p['is_thumbnail']) for p in photos_data]
+    # Validate photos before creating listing
+    validation_response = validate_photos(photos_data)
+    if validation_response:
+        return validation_response
+    
     new_listing = Listing(
-        seller_email=user_email,
+        seller_id=user.id,
         title=title,
         description=description,
         price_cents=price_cents,
         shipping_cents=shipping_cents,
         category_id=category_id,
         status=ListingStatus.ACTIVE,
-        photos=photos,
         created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     )
     db.session.add(new_listing)
+    db.session.flush()
+    for p in photos_data:
+        photo = Photo(url=p['url'], is_thumbnail=p.get('is_thumbnail', False), listing_id=new_listing.id)
+        db.session.add(photo)
     try:
-        new_listing.validate_photos()
         db.session.commit()
     except Exception as e:
         db.session.rollback()
@@ -45,7 +62,7 @@ def get_listing(listing_id):
         return jsonify({'error': 'Not found'}), 404
     user_email = request.headers.get('X-User-Email')
     if listing.status == ListingStatus.DELETED:
-        if not user_email or user_email != listing.seller_email or user_email != ADMIN_EMAIL:
+        if not user_email or user_email != listing.seller.email or user_email != ADMIN_EMAIL:
             return jsonify({'error': 'Not found'}), 404
         return jsonify(listing.to_dict()), 200
     return jsonify(listing.to_dict()), 200
@@ -62,8 +79,8 @@ def update_listing(listing_id):
     listing = Listing.query.filter_by(id=listing_id).first()
     if not listing:
         return jsonify({'error': 'Not found'}), 404
-    if listing.seller_email != user_email and user_email != ADMIN_EMAIL:
-        if listing.seller_email != user_email:
+    if listing.seller.email != user_email and user_email != ADMIN_EMAIL:
+        if listing.seller.email != user_email:
             return jsonify({'error': 'Forbidden: not owner'}), 403
         elif user_email != ADMIN_EMAIL:
             return jsonify({'error': 'Forbidden: admin only'}), 403
@@ -83,19 +100,25 @@ def update_listing(listing_id):
     if "photos" not in data:
         return jsonify({'error': 'Bad request: photos is required'}), 400
     
+    photos_data = data["photos"]
+    
+    validation_response = validate_photos(photos_data)
+    if validation_response:
+        return validation_response
+
     listing.title = data["title"]
     listing.description = data.get("description")  # Optional field, can be None
     listing.price_cents = data["price_cents"]
     listing.shipping_cents = data["shipping_cents"]
     listing.category_id = data["category_id"]
-    
+
+    listing.photos.clear()
     # Replace photos array entirely
-    photos_data = data["photos"]
-    listing.photos = [Photo(url=p['url'], is_thumbnail=p['is_thumbnail']) for p in photos_data]
-    
+    for p in photos_data:
+        photo = Photo(url=p['url'], is_thumbnail=p.get('is_thumbnail', False), listing_id=listing.id)
+        db.session.add(photo)
     db.session.add(listing)
     try:
-        listing.validate_photos()
         db.session.commit() 
     except Exception as e:
         db.session.rollback()
@@ -111,12 +134,12 @@ def delete_listing(listing_id):
     listing = Listing.query.filter_by(id=listing_id).first()
     if not listing:
         return jsonify({'error': 'Not found'}), 404
-    if listing.seller_email != user_email and user_email != ADMIN_EMAIL:
-        if listing.seller_email != user_email:
+    if listing.seller.email != user_email and user_email != ADMIN_EMAIL:
+        if listing.seller.email != user_email:
             return jsonify({'error': 'Forbidden: not owner'}), 403
         elif user_email != ADMIN_EMAIL:
             return jsonify({'error': 'Forbidden: admin only'}), 403
-    if listing.status == ListingStatus.SOLD and user_email == listing.seller_email:
+    if listing.status == ListingStatus.SOLD and user_email == listing.seller.email:
         return jsonify({'error': 'Forbidden: not owner'}), 403
     listing.status = ListingStatus.DELETED
     db.session.add(listing)

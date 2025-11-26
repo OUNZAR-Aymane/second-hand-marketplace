@@ -4,4 +4,29 @@
 <h1 class="title">
   Welcome, {{ email }}!
 </h1>
+<div>
+  <button>Credits</button>
+</div>
+<div>
+  <p></p>
+</div>
+<script>
+  button = document.querySelector("button");
+  field = document.querySelector("p");
+  button.addEventListener("click", listCredits);
+  async function listCredits() {
+    const url = "{{ url_for('api.get_ledger', _external=True) }}";
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Response status: ${response.status}`);
+      }
+      const result = await response.json();
+      field.textContent = `${result}`;
+      
+    } catch (error) {
+      console.error(error.message);
+    }
+  }
+</script>
 {% endblock %}

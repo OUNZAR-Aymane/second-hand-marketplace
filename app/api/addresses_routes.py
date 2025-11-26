@@ -11,7 +11,7 @@ def get_addresses():
    user = User.query.filter_by(email=user_email).first()
    if not user:
       return jsonify({'error': 'User not found'}), 401
-   addresses = Address.query.filter_by(user_email=user.email).all()
+   addresses = Address.query.filter_by(user_id=user.id).all()
    return jsonify([address.to_dict() for address in addresses]), 200
 
 
@@ -29,7 +29,7 @@ def add_address():
                 line2=(data.get('line2') or "").strip() or None,
                 city=data.get('city').strip(),
                 postal_code=data.get('postal_code').strip(),
-                user_email=user.email
+                user_id=user.id
         )
      db.session.add(address)
      try:
@@ -58,7 +58,7 @@ def update_address(address_id):
    if not address:
       return jsonify({'error': 'Not found'}), 404
    if user_email != ADMIN_EMAIL:
-      if address.user_email != user.email:
+      if address.user_id != user.id:
          return jsonify({'error': 'Forbidden: not owner'}), 403
    data = request.get_json()
    address.line1=data.get('line1').strip()
@@ -92,7 +92,7 @@ def delete_address(address_id):
    if not address:
       return jsonify({'error': 'Not found'}), 404
    if user_email != ADMIN_EMAIL:
-      if address.user_email != user.email:
+      if address.user_id != user.id:
          return jsonify({'error': 'Forbidden: not owner'}), 403
    db.session.delete(address)
    try:

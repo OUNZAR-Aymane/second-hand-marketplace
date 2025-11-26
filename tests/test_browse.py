@@ -11,81 +11,62 @@ class TestBrowse(BaseTestCase):
     def setUpClass(cls):
         super().setUpClass()
         # Create categories
-        cls.category_electronics = cls._create_test_category("Electronics")
-        cls.category_books = cls._create_test_category("Books")
-        cls.category_clothing = cls._create_test_category("Clothing")
+        cls.category_electronics = cls._create_category_id("Electronics")
+        cls.category_books = cls._create_category_id("Books")
+        cls.category_clothing = cls._create_category_id("Clothing")
         
         # Create varied listings for testing filters
         cls.listings = []
         
         # Electronics listings
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Laptop Dell XPS", "High-performance laptop", 
             150000, 2000, cls.category_electronics
         ))
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "iPhone 12", "Smartphone in good condition",
             50000, 1000, cls.category_electronics
         ))
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Wireless Headphones", "Noise-canceling headphones",
             8000, 500, cls.category_electronics
         ))
         
         # Books listings
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Python Programming Book", "Learn Python from scratch",
             2000, 300, cls.category_books
         ))
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Harry Potter Collection", "Complete series in good condition",
             5000, 800, cls.category_books
         ))
         
         # Clothing listings
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Winter Jacket", "Warm winter jacket, size M",
             3500, 600, cls.category_clothing
         ))
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Running Shoes Nike", "Size 42, barely used",
             6000, 700, cls.category_clothing
         ))
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Vintage Leather Jacket", "Classic style leather jacket",
             12000, 900, cls.category_clothing
         ))
         
         # Mixed price ranges
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Budget Phone", "Entry-level smartphone",
             10000, 500, cls.category_electronics
         ))
-        cls.listings.append(cls._create_test_listing(
+        cls.listings.append(cls._create_listing_id(
             "Designer Dress", "Elegant evening dress",
             25000, 1500, cls.category_clothing
         ))
         
         time.sleep(0.5)  # Give server time to process
-    
-    @classmethod
-    def _create_test_category(cls, name):
-        data = {"name": f"{name}_{int(time.time())}_{int(time.perf_counter()*1000)}", "parent_id": None}
-        response = requests.post(f"{BASE_URL}/api/categories", json=data, headers=cls.admin_headers)
-        return response.json()['id']
-    
-    @classmethod
-    def _create_test_listing(cls, title, description, price_cents, shipping_cents, category_id):
-        data = {
-            "title": title,
-            "description": description,
-            "price_cents": price_cents,
-            "shipping_cents": shipping_cents,
-            "category_id": category_id,
-            "photos": [{"url": f"http://example.com/photo_{int(time.time())}_{int(time.perf_counter()*1000)}.jpg", "is_thumbnail": True}]
-        }
-        response = requests.post(f"{BASE_URL}/api/listings", json=data, headers=cls.seller_headers)
-        return response.json()['id']
 
     def test_browse_get_200(self):
         print("\nTesting Browse Listings (No Filters) - Expecting 200")

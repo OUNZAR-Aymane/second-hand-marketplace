@@ -7,25 +7,6 @@ except ImportError:
 
 class TestPhotos(BaseTestCase):
 
-    def _upload_photo(self, filename='sample.jpg'):
-        # Use actual image file from photo_samples folder
-        photo_path = os.path.join(os.path.dirname(__file__), 'photo_samples', filename)
-        with open(photo_path, 'rb') as f:
-            files = {'file': (filename, f, self._get_mime_type(filename))}
-            response = requests.post(f"{BASE_URL}/api/photos", files=files, headers=self.user_headers)
-        return response
-    
-    def _get_mime_type(self, filename):
-        ext = filename.split('.')[-1].lower()
-        mime_types = {
-            'jpg': 'image/jpeg',
-            'jpeg': 'image/jpeg',
-            'png': 'image/png',
-            'webp': 'image/webp',
-            'heic': 'image/heic'
-        }
-        return mime_types.get(ext, 'application/octet-stream')
-
     def test_photos_upload_jpg_201(self):
         print("\nTesting Upload Photo (JPG) - Expecting 201")
         response = self._upload_photo()

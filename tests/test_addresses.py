@@ -1,5 +1,8 @@
 import requests
-from utils import BaseTestCase, BASE_URL
+try:
+    from .utils import BaseTestCase, BASE_URL
+except ImportError:
+    from utils import BaseTestCase, BASE_URL
 
 class TestAddresses(BaseTestCase):
 

@@ -16,7 +16,8 @@ def normalize_email_value(email: str) -> str:
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
-    email = db.Column(db.String(254), primary_key=True)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), unique=True, nullable=False)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
     credits_cents = db.Column(db.Integer, nullable= False)
     password = db.Column(db.String(200), nullable=False)
 
@@ -42,7 +43,7 @@ class Address(db.Model):
     line2 = db.Column(db.String(200))
     city = db.Column(db.String(100), nullable=False)
     postal_code = db.Column(db.String(20), nullable=False)
-    user_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     user = db.relationship("User", back_populates="addresses")
 
     def to_dict(self):
@@ -59,10 +60,6 @@ class Address(db.Model):
         CheckConstraint(func.char_length(city) >= 1),
         CheckConstraint(func.char_length(postal_code) >= 1))
     
-    @validates("user_email")
-    def validate_email(self, key, user_email):
-        return normalize_email_value(user_email)
-    
 
 class CreditTxnType(enum.Enum):
     TOPUP = "topup"
@@ -74,7 +71,7 @@ class CreditTxn(db.Model):
     __tablename__ = 'credits'
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.Enum(CreditTxnType), nullable=False)
-    user_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     user = db.relationship("User", backref="credits")
     amount_cents = db.Column(db.Integer, nullable=False)
     balance_after_cents = db.Column(db.Integer, nullable=False)
@@ -114,11 +111,11 @@ class Purchase(db.Model):
     listing_id = db.Column(db.Integer, db.ForeignKey('listings.id'), nullable=False)
     listing = db.relationship('Listing', backref='purchases')
 
-    buyer_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
-    seller_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
+    buyer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    seller_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
 
-    buyer = db.relationship("User", foreign_keys=[buyer_email], backref="purchases_as_buyer")
-    seller = db.relationship("User", foreign_keys=[seller_email], backref="purchases_as_seller")
+    buyer = db.relationship("User", foreign_keys=[buyer_id], backref="purchases_as_buyer")
+    seller = db.relationship("User", foreign_keys=[seller_id], backref="purchases_as_seller")
 
     item_price_cents = db.Column(db.Integer, nullable=False)
     shipping_cents = db.Column(db.Integer, nullable=False)
@@ -136,8 +133,8 @@ class Purchase(db.Model):
         return {
             'id': self.id,
             'listing_id': self.listing_id,
-            'buyer_email': self.buyer_email,
-            'seller_email': self.seller_email,
+            'buyer_email': self.buyer.email,
+            'seller_email': self.seller.email,
             'item_price_cents': self.item_price_cents,
             'shipping_cents': self.shipping_cents,
             'insurance_part_cents': self.insurance_part_cents,
@@ -146,14 +143,6 @@ class Purchase(db.Model):
             'status': self.status.value,
             'created_at': self.created_at
         }
-    
-    @validates("buyer_email")
-    def validate_buyer_email(self, key, buyer_email):
-        return normalize_email_value(buyer_email)
-    
-    @validates("seller_email")
-    def validate_seller_email(self, key, seller_email):
-        return normalize_email_value(seller_email)
     
     __table_args__ = (
         CheckConstraint('item_price_cents >= 0'),
@@ -184,10 +173,11 @@ class Category(db.Model):
 
 class Photo(db.Model):
     __tablename__ = 'photos'
+    id = db.Column(db.Integer, primary_key=True)
     url = db.Column(
         db.Text(),
         db.CheckConstraint("url LIKE 'http://%' OR url LIKE 'https://%'", name="check_url_format"),
-        primary_key=True)
+        nullable=False)
     is_thumbnail = db.Column(
         db.Boolean,
         nullable=False)
@@ -204,7 +194,7 @@ class ListingStatus(enum.Enum):
 class Listing(db.Model):
     __tablename__ = 'listings'
     id = db.Column(db.Integer, primary_key=True)
-    seller_email = db.Column(db.String(254), db.ForeignKey('users.email'), nullable=False)
+    seller_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     seller = db.relationship('User', backref='listings')
     title = db.Column(
         db.String(140),
@@ -243,23 +233,10 @@ class Listing(db.Model):
         "polymorphic_identity": "listing",
     }"""
 
-    def validate_photos(self):
-        if not (1 <= len(self.photos) <= 12):
-            raise ValueError("A listing must have between 1 and 12 photos.")    
-        
-        # Max 1 thumbnail
-        thumbnails = [p for p in self.photos if p.is_thumbnail]
-        if len(thumbnails) > 1:
-            raise ValueError("Une annonce ne peut avoir qu'une seule miniature.")
-        
-        # Si aucune thumbnail → mettre le premier par défaut
-        if len(thumbnails) == 0 and self.photos:
-            self.photos[0].is_thumbnail = True
-
     def to_dict(self):
         return {
             'id': self.id,
-            'seller_email': self.seller_email,
+            'seller_email': self.seller.email,
             'title': self.title,
             'description': self.description,
             'price_cents': self.price_cents,
@@ -269,10 +246,6 @@ class Listing(db.Model):
             'photos': [{'url': p.url, 'is_thumbnail': p.is_thumbnail} for p in self.photos],
             'created_at': self.created_at
         }
-
-    @validates('seller_email')
-    def validate_email(self, key, seller_email):
-        return normalize_email_value(seller_email)
     
 
 """

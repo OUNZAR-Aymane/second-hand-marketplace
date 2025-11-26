@@ -13,9 +13,9 @@ def get_purchases():
     if not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if role == 'buyer':
-        purchases = Purchase.query.filter_by(buyer_email=user_email).all()
+        purchases = Purchase.query.filter_by(buyer_id=user.id).all()
     elif role == 'seller':
-        purchases = Purchase.query.filter_by(seller_email=user_email).all()
+        purchases = Purchase.query.filter_by(seller_id=user.id).all()
     purchases_dicts = [purchase.to_dict() for purchase in purchases]
     return jsonify(purchases_dicts), 200
 
@@ -32,11 +32,11 @@ def create_purchase():
     listing = Listing.query.filter_by(id=listing_id).first()
     if not listing:
         return jsonify({'error': 'Not found'}), 404
-    if user.email == listing.seller_email:
+    if user.id == listing.seller_id:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if listing.status != ListingStatus.ACTIVE:
         return jsonify({'error': 'Bad request: listing not active'}), 400
-    seller_email = listing.seller_email
+    seller = listing.seller
     item_price_cents = listing.price_cents
     shipping_cents = listing.shipping_cents
     buyer_protection_config = BuyerProtectionConfig.query.first()
@@ -52,8 +52,8 @@ def create_purchase():
     status = PurchaseStatus.PAID
     new_purchase = Purchase(
         listing_id=listing.id,
-        buyer_email=user_email,
-        seller_email=seller_email,
+        buyer_id=user.id,
+        seller_id=seller.id,
         item_price_cents=item_price_cents,
         shipping_cents=shipping_cents,
         insurance_part_cents=insurance_part_cents,
@@ -64,11 +64,10 @@ def create_purchase():
     )
     listing.status = ListingStatus.SOLD
     user.credits_cents -= total_cents
-    seller = User.query.filter_by(email=seller_email).first()
     seller.credits_cents += item_price_cents + shipping_cents
     puchase_txn = CreditTxn(
         type=CreditTxnType.PURCHASE,
-        user_email=user.email,
+        user_id=user.id,
         amount_cents=-total_cents,
         balance_after_cents=user.credits_cents,
         related_purchase_id=new_purchase.id,
@@ -76,7 +75,7 @@ def create_purchase():
     )
     sale_payout_txn = CreditTxn(
         type=CreditTxnType.SALE_PAYOUT,
-        user_email=seller.email,
+        user_id=seller.id,
         amount_cents=item_price_cents + shipping_cents,
         balance_after_cents=seller.credits_cents,
         related_purchase_id=new_purchase.id,
@@ -108,7 +107,7 @@ def get_purchase(purchase_id):
     if not purchase:
         return jsonify({'error': 'Not found'}), 404
     if user_email != ADMIN_EMAIL:
-        if purchase.buyer_email != user.email and purchase.seller_email != user.email:
+        if purchase.buyer_id != user.id and purchase.seller_id != user.id:
             return jsonify({'error': 'Forbidden: not owner'}), 403
 
     return jsonify(purchase.to_dict()), 200
@@ -124,7 +123,7 @@ def declare_purchase(purchase_id):
     purchase = Purchase.query.filter_by(id=purchase_id).first()
     if not purchase:
         return jsonify({'error': 'Not found'}), 404
-    if purchase.buyer_email != user.email:
+    if purchase.buyer_id != user.id:
         return jsonify({'error': 'Forbidden: not owner'}), 403
     if purchase.status == PurchaseStatus.CLOSED or purchase.status == PurchaseStatus.REFUNDED:
         return jsonify({'error': 'Conflict: purchase is already terminal'}), 409
@@ -136,7 +135,7 @@ def declare_purchase(purchase_id):
         elif status == 'NOT_RECEIVED' or status == 'NOT_AS_DESCRIBED':
             user.credits_cents += purchase.item_price_cents + purchase.shipping_cents
             refund_txn = CreditTxn(type=CreditTxnType.REFUND,
-                                   user_email=user.email,
+                                   user_id=user.id,
                                    amount_cents=purchase.item_price_cents + purchase.shipping_cents,
                                    balance_after_cents=user.credits_cents,
                                    related_purchase_id=purchase.id,

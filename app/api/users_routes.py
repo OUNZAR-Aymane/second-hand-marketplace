@@ -10,7 +10,7 @@ def create_user():
     data = request.get_json()
     email = data.get("email")
     try:
-        validate_email(email)
+        validate_email(email, check_deliverability=False)
     except EmailNotValidError:
         return jsonify({"error": "Invalid email format"}), 400
     password = data.get('password')
@@ -40,7 +40,7 @@ def delete_user(email):
     if not user:
         return jsonify({'error': 'Not found'}), 404
     db.session.delete(user)
-    listings = Listing.query.filter_by(seller_email=email, status=ListingStatus.ACTIVE).all()
+    listings = Listing.query.filter_by(seller_id=user.id, status=ListingStatus.ACTIVE).all()
     for listing in listings :
         listing.status = ListingStatus.DELETED
         db.session.add(listing)
