@@ -1,6 +1,7 @@
 from flask import jsonify, request, Response
 from werkzeug.security import generate_password_hash
 from ..database.models import User, Listing, ListingStatus
+from email_validator import validate_email, EmailNotValidError
 from ..database.database import db
 from .config import api_bp, ADMIN_EMAIL
 
@@ -8,6 +9,10 @@ from .config import api_bp, ADMIN_EMAIL
 def create_user():
     data = request.get_json()
     email = data.get("email")
+    try:
+        validate_email(email)
+    except EmailNotValidError:
+        return jsonify({"error": "Invalid email format"}), 400
     password = data.get('password')
     if not email or not password:
         return jsonify({"error": "email and password required"}), 400
