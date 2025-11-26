@@ -50,3 +50,27 @@ def delete_category(category_id):
         db.session.rollback()
         return jsonify({'error': 'Server error', 'detail': str(e)}), 500
     return Response(status=204)
+
+@api_bp.route('/categories_with_listings', methods=['GET'])
+def get_categories_with_listings():
+    categories = Category.query.all()
+
+    results = []
+
+    for cat in categories:
+        listings = Listing.query.filter_by(category_id=cat.id).limit(3).all()
+
+        results.append({
+            "id": cat.id,
+            "name": cat.name,
+            "listings": [
+                {
+                    "id": l.id,
+                    "title": l.title,
+                    "photo": next((p.url for p in l.photos if p.is_thumbnail), None)
+                }
+                for l in listings
+            ]
+        })
+
+    return jsonify(results), 200
