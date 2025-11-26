@@ -1,10 +1,12 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, login_required, current_user, logout_user
 from ..database.models import User
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash
 from ..database.database import db
-
+import requests
 web_bp = Blueprint('web', __name__)
+
+BASE_URL = "http://localhost:5000"
 
 @web_bp.route('/')
 def index():
@@ -23,7 +25,6 @@ def login():
 
 @web_bp.route('/login', methods=['POST'])
 def login_post():
-    # login code goes here
     email = request.form.get('email')
     password = request.form.get('password')
     remember = True if request.form.get('remember') else False
@@ -46,20 +47,20 @@ def signup_post():
     email = request.form.get('email')
     password = request.form.get('password')
 
-    user = User.query.filter_by(email=email).first() 
-
-    if user:
-        flash('Email address already exists') 
+    response = requests.post(f"{BASE_URL}/api/users", json={"email": email, "password": password})
+        
+    if response.status_code == 400:
+        flash('Invalid or missing email or password.')
         return redirect(url_for('web.signup'))
 
-    new_user = User(email=email, password=generate_password_hash(password))
+    if response.status_code == 409:
+        flash('Email address already exists.')
+        return redirect(url_for('web.signup'))
+    
+    if response.status_code == 500:
+        flash('Error creating user. Please try again.')
+        return redirect(url_for('web.signup'))
 
-    # add the new user to the database
-    db.session.add(new_user)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
     return redirect(url_for('web.login'))
 
 @web_bp.route('/logout')
