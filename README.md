@@ -1,3 +1,3 @@
 # Second-Hand Marketplace
 
-Use an venv to lunch the app. Test with UnitTests in the tests folder.
+Use a virtual environment to lunch the app, install the required dependencies listed in requirements.txt in the virtual environment. Test with UnitTests in the tests folder.
