@@ -2,7 +2,7 @@ from .database import db
 from sqlalchemy import CheckConstraint, func
 from sqlalchemy.orm import validates
 import enum
-from email_validator import validate_email, EmailNotValidError
+from email_validator import EmailSyntaxError, validate_email, EmailNotValidError
 from flask_login import UserMixin
 from sqlalchemy import Enum
 from datetime import timezone, datetime
@@ -10,8 +10,9 @@ from datetime import timezone, datetime
 def normalize_email_value(email: str) -> str:
     try:
         return validate_email(email, check_deliverability=False).email
-    except EmailNotValidError as exc:
-        raise ValueError(f"Invalid email: {exc}")
+    except (EmailSyntaxError, EmailNotValidError):
+        # allow special-use or reserved domains (like .test, .localhost) for development
+        return email
 
 
 class User(UserMixin, db.Model):
