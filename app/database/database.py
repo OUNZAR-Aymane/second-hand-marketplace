@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash
 
 db = SQLAlchemy()
 
@@ -21,7 +22,7 @@ def populate_database():
     # ----------------------
     # USERS
     # ----------------------
-    u1 = User(email="admin@imt.test", credits_cents=5000, password="adminpass")
+    u1 = User(email="admin@imt.test", credits_cents=5000, password=generate_password_hash("adminpass"))
 
     db.session.add(u1)
     db.session.flush()  # assigns IDs

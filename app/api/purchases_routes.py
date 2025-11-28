@@ -3,6 +3,7 @@ from ..database.models import User, Purchase, Listing, ListingStatus, BuyerProte
 from ..database.database import db
 from datetime import timezone, datetime
 from .config import api_bp, ADMIN_EMAIL, round_half_up
+
 @api_bp.route('/purchases', methods=['GET'])
 def get_purchases():
     user_email = request.headers.get('X-User-Email')

@@ -4,7 +4,7 @@ from .database.database import db, init_database
 from flask_login import LoginManager
 from .database.models import User
 from .api.config import api_bp
-from .web.routes import web_bp
+from .web.config import web_bp
 import os
 
 app = Flask(__name__)
