@@ -1,5 +1,5 @@
 from flask import jsonify, request, Response
-from ..database.models import Category, User, Listing
+from ..database.models import Category, ListingStatus, User, Listing
 from ..database.database import db
 from .config import api_bp, ADMIN_EMAIL
 
@@ -58,12 +58,13 @@ def get_categories_with_listings():
     results = []
 
     for cat in categories:
-        listings = Listing.query.filter_by(category_id=cat.id).limit(3).all()
+        listings = Listing.query.filter_by(category_id=cat.id, status=ListingStatus.ACTIVE).all()
 
         if listings:
 
             listings_data = []
             for listing in listings:
+
                 dict = listing.to_dict()
                 thumbnail = next((p.url for p in listing.photos if p.is_thumbnail), None)
                 dict['thumbnail_url'] = thumbnail
