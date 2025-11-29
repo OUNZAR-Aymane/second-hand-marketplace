@@ -21,14 +21,21 @@ fetch("http://localhost:5000/api/categories_with_listings")
                 const listingDiv = document.createElement("div");
                 listingDiv.className = "listing";
 
+                // Make the entire listing clickable
+                listingDiv.style.cursor = "pointer";
+                listingDiv.addEventListener("click", () => {
+                    window.location.href = `/api/listing?id=${listing.id}`;
+                });
+
                 // Image
                 const img = document.createElement("img");
-                img.src = listing.photo || "/static/img/sample.jpg"; // si photo ne passe pas
+                img.src = listing.thumbnail_url || "/static/img/sample.jpg"; // si photo ne passe pas
                 img.alt = listing.title;
                 listingDiv.appendChild(img);
 
                 // Titre
                 const caption = document.createElement("div");
+                caption.className = "listing-caption";
                 caption.textContent = listing.title;
                 listingDiv.appendChild(caption);
 

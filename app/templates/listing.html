@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/listing.css">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="title">{{ listing.title }}</h1>
+    <div class="photos">
+        {% for photo in listing.photos %}
+            <img class="photo" src="{{ photo.url }}" alt="Listing image">
+        {% endfor %}
+    </div>
+    <div class="info">
+        <p><strong>Category:</strong> {{ listing.category.name }}</p>
+        <p><strong>Description:</strong> {{ listing.description }}</p>
+
+        <p class="price">
+            <strong>Price:</strong>{{ (listing.price_cents / 100) | round(2) }} €
+        </p>
+
+        <p class="shipping">
+            <strong></strong>Shipping:</strong> {{ (listing.shipping_cents / 100) | round(2) }} €
+        </p>
+
+        <p><strong>Status:</strong> {{ listing.status.value }}</p>
+        <p><strong>Seller email:</strong> {{ listing.seller.email }}</p>
+        <p> <strong>Created on:</strong> {{ listing.created_at[:16].replace('T', ' at ') }}</p>
+    </div>
+
+    <button class="purchase-button">Purchase</button>
+
+</div>
+{% endblock %}

@@ -60,17 +60,19 @@ def get_categories_with_listings():
     for cat in categories:
         listings = Listing.query.filter_by(category_id=cat.id).limit(3).all()
 
-        results.append({
-            "id": cat.id,
-            "name": cat.name,
-            "listings": [
-                {
-                    "id": l.id,
-                    "title": l.title,
-                    "photo": next((p.url for p in l.photos if p.is_thumbnail), None)
-                }
-                for l in listings
-            ]
-        })
+        if listings:
+
+            listings_data = []
+            for listing in listings:
+                dict = listing.to_dict()
+                thumbnail = next((p.url for p in listing.photos if p.is_thumbnail), None)
+                dict['thumbnail_url'] = thumbnail
+                listings_data.append(dict)
+            results.append({
+                "id": cat.id,
+                "name": cat.name,
+                "parent_id": cat.parent_id,
+                "listings": listings_data})
+                
 
     return jsonify(results), 200

@@ -1,4 +1,4 @@
-from flask import jsonify, request, Response
+from flask import app, jsonify, render_template, request, Response
 from ..database.models import User, Listing, ListingStatus, Photo
 from ..database.database import db
 from datetime import timezone, datetime
@@ -149,3 +149,10 @@ def delete_listing(listing_id):
         db.session.rollback()
         return jsonify({'error': 'Server error', 'detail': str(e)}), 500
     return Response(status=204)
+
+@api_bp.route("/listing", methods=["GET"])
+def listing_page():
+    listing_id = request.args.get("id")
+    listing = Listing.query.filter_by(id=listing_id).first()
+
+    return render_template("listing.html", listing= listing)

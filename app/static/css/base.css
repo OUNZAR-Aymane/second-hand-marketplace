@@ -1,0 +1,72 @@
+#myTitle {
+    border: 4px solid black;
+    text-align: center;
+    font-size: 36px;
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    animation: 4s linear 0s infinite running myColorChange;
+    background-color: gold;
+}
+
+@keyframes myColorChange {
+    25%{background-color: lightgreen;}
+    50%{background-color: lightcoral;}
+    75%{background-color: turquoise;}
+    100%{background-color: gold;}
+}
+
+#p1 {
+    color: black;
+    background-color: lightyellow;
+    border-style:groove;
+    border-width: 7px;
+    border-color: greenyellow;
+    border-radius: 10px;
+    padding: 5px;
+    margin: 20px;
+}
+
+.category-block {
+    margin: 25px;
+}
+
+.category-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    border-bottom: 4px dashed lightslategray;
+    background-color:#f0f0f0;
+    padding-left: 23px;
+    padding-bottom: 3px;
+    padding-top: 3px;
+    font-style: italic;
+}
+
+.listing {
+    display: inline-block;
+    width: 160px;
+    height: 160px;
+    margin-right: 20px;
+    text-align: center;
+    border: 2px solid black;
+    background-color: antiquewhite;
+}
+
+.listing:hover {
+    background-color: rgb(125, 216, 125);
+    box-shadow: 8px 8px 20px lightseagreen;
+}
+
+.listing img {
+    width: 83%;
+    height: 83%;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #f0f0f0;
+}
+
+.listing-caption {
+    font-weight: bold;
+    font-size: 18px;
+}

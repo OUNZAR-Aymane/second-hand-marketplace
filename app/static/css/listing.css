@@ -1,0 +1,76 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f9f9f9;
+    color: #333;
+}
+
+.container {
+    max-width: 60%;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+}
+
+.title {
+    font: 32px 'Trebuchet MS', sans-serif;
+    margin-bottom: 10px;
+    text-align: center;
+    border-bottom: black 2px solid;
+    background: linear-gradient(to left, skyblue, lightgreen);
+}
+
+.photos {
+    display: flex;
+    flex-wrap: wrap;     
+    gap: 20px;            
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.photo {
+    width: 250px;          
+    height: 250px;          
+    object-fit: contain;      
+    border-radius: 10px;
+    background-color: #f0f0f0;
+}
+
+.info p {
+    margin: 6px 0;
+    font-size: 16px;
+}
+
+.price {
+    font-size: 22px;
+    color: #2b7a2b;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.shipping {
+    font-size: 16px;
+    color: blue;
+    font-weight: bold;
+}
+
+.purchase-button {
+    display: block;     
+    margin: 20px auto;  
+    padding: 12px 25px;
+    background-color: lightseagreen;
+    color: white;
+    border-radius: 8px;
+    font-size: 18px;
+    width: fit-content;  
+    border: 2px solid darkgreen;
+}
+
+.purchase-button:hover{
+    background-color: lightgoldenrodyellow;
+    color: darkgreen;
+    box-shadow: 5px 5px 5px lightseagreen;
+}
