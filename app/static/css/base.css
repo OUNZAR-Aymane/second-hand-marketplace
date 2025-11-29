@@ -70,3 +70,11 @@
     font-weight: bold;
     font-size: 18px;
 }
+
+footer {
+    display: block;
+    clear: both;
+    background-color: lightgray;
+    padding: 25px;
+    text-align: center;
+}
