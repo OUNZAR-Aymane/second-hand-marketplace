@@ -23,7 +23,7 @@ fetch("http://localhost:5000/api/categories_with_listings")
 
                 // Image
                 const img = document.createElement("img");
-                img.src = listing.photo || "/static/img/sample.jpg"; // si photo ne passe pas
+                img.src = listing.photo //|| "/static/img/sample.jpg"; // si photo ne passe pas
                 img.alt = listing.title;
                 listingDiv.appendChild(img);
 
