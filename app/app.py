@@ -5,7 +5,6 @@ from flask_login import LoginManager
 from .database.models import BuyerProtectionConfig, User
 from .api.config import api_bp
 from .web.config import web_bp
-from .web.routes import web_bp
 from .database.populate_database.populate_database import populate_database
 import os
 
