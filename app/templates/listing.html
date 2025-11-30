@@ -31,10 +31,10 @@
     {% if listing.seller.email != user_email %}
         <button class="purchase-button">Purchase</button>
     {% endif %}
-    {% if listing.seller.email == user_email %}
-        <button class="delete-button">Delete</button>
+    {% if listing.seller.email == user_email and listing.status.value == 'active' %}
+        <button class="delete-button" data-id="{{ listing.id }}" data-email="{{ user_email }}">Delete</button>
     {% endif %}
-
-
 </div>
+
+<script src="/static/js/listing.js"></script>
 {% endblock %}
