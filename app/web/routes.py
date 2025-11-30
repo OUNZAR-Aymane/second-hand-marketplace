@@ -16,7 +16,10 @@ def index():
 @web_bp.route('/profile')
 @login_required
 def profile():
-    return render_template('profile.html',  email=current_user.email)
+    if current_user.is_authenticated:
+        return render_template('profile.html',  email=current_user.email)
+    else:
+        return redirect(url_for('web.login'))
 
 
 @web_bp.route('/login')
@@ -69,3 +72,7 @@ def logout():
     logout_user()
     return redirect(url_for('web.index'))
 
+@web_bp.route('/new_listing')
+@login_required
+def create_listing():
+    return render_template('new_listing.html')

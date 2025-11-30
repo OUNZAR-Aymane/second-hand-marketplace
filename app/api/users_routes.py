@@ -10,7 +10,7 @@ def create_user():
     data = request.get_json()
     email = data.get("email")
     try:
-        validate_email(email, check_deliverability=False)
+        validate_email(email, check_deliverability=False, test_environment=True)
     except EmailNotValidError:
         return jsonify({"error": "Invalid email format"}), 400
     password = data.get('password')
