@@ -20,7 +20,7 @@ fetch(`http://localhost:5000/api/listings_by_user/${userId}`)
             listingDiv.className = "listing";
             listingDiv.style.cursor = "pointer";
             listingDiv.addEventListener("click", () => {
-                window.location.href = `/api/listing?id=${listing.id}`;
+                window.location.href = `/web/listing?id=${listing.id}`;
             });
 
             const img = document.createElement("img");

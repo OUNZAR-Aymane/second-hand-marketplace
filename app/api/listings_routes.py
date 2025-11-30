@@ -151,13 +151,6 @@ def delete_listing(listing_id):
         return jsonify({'error': 'Server error', 'detail': str(e)}), 500
     return Response(status=204)
 
-@api_bp.route("/listing", methods=["GET"])
-def listing_page():
-    listing_id = request.args.get("id")
-    listing = Listing.query.filter_by(id=listing_id).first()
-
-    return render_template("listing.html", listing= listing, user_email= current_user.email if current_user.is_authenticated else None)
-
 @api_bp.route("/listings_by_user/<int:user_id>", methods=["GET"])
 def get_listings_by_user(user_id):
     listings = Listing.query.filter_by(seller_id=user_id).all()

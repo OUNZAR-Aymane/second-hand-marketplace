@@ -24,7 +24,7 @@ fetch("http://localhost:5000/api/categories_with_listings")
                 // Make the entire listing clickable
                 listingDiv.style.cursor = "pointer";
                 listingDiv.addEventListener("click", () => {
-                    window.location.href = `/api/listing?id=${listing.id}`;
+                    window.location.href = `/listing?id=${listing.id}`;
                 });
 
                 // Image
