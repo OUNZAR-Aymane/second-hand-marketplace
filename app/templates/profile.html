@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 
+{% block head %}
+<link rel="stylesheet" href="/static/css/profile.css">
+{% endblock %}
+
 {% block content %}
 <h1 class="title">
   Welcome, {{ email }}!
 </h1>
+<div id="content" data-user-id="{{ id }}"></div>
+<script src="/static/js/profile.js"></script>
 <div>
   <button id="showCredits">Credits</button>
 </div>

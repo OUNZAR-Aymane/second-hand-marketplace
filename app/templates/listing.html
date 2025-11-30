@@ -28,8 +28,9 @@
         <p><strong>Seller email:</strong> {{ listing.seller.email }}</p>
         <p> <strong>Created on:</strong> {{ listing.created_at[:16].replace('T', ' at ') }}</p>
     </div>
-
-    <button class="purchase-button">Purchase</button>
+    {% if listing.seller.email != user_email %}
+        <button class="purchase-button">Purchase</button>
+    {% endif %}
 
 </div>
 {% endblock %}

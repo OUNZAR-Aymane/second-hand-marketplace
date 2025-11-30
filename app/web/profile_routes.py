@@ -7,7 +7,7 @@ from ..database.database import db
 @login_required
 def profile():
     if current_user.is_authenticated:
-        return render_template('profile.html',  email=current_user.email)
+        return render_template('profile.html',  email=current_user.email, id=current_user.id)
     else:
         return redirect(url_for('web.login'))
     

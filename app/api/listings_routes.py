@@ -3,6 +3,7 @@ from ..database.models import User, Listing, ListingStatus, Photo
 from ..database.database import db
 from datetime import timezone, datetime
 from .config import api_bp, ADMIN_EMAIL
+from flask_login import current_user
 
 def validate_photos(photos_data):
     if not (1 <= len(photos_data) <= 12):
@@ -155,4 +156,16 @@ def listing_page():
     listing_id = request.args.get("id")
     listing = Listing.query.filter_by(id=listing_id).first()
 
-    return render_template("listing.html", listing= listing)
+    return render_template("listing.html", listing= listing, user_email= current_user.email if current_user.is_authenticated else None)
+
+@api_bp.route("/listings_by_user/<int:user_id>", methods=["GET"])
+def get_listings_by_user(user_id):
+    listings = Listing.query.filter_by(seller_id=user_id).all()
+    listings_data = []
+    for listing in listings:
+
+        dict = listing.to_dict()
+        thumbnail = next((p.url for p in listing.photos if p.is_thumbnail), None)
+        dict['thumbnail_url'] = thumbnail
+        listings_data.append(dict)
+    return jsonify(listings_data)
