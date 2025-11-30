@@ -31,6 +31,10 @@
     {% if listing.seller.email != user_email %}
         <button class="purchase-button">Purchase</button>
     {% endif %}
+    {% if listing.seller.email == user_email %}
+        <button class="delete-button">Delete</button>
+    {% endif %}
+
 
 </div>
 {% endblock %}

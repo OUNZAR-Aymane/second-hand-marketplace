@@ -74,3 +74,21 @@ body {
     color: darkgreen;
     box-shadow: 5px 5px 5px lightseagreen;
 }
+
+.delete-button {
+    display: block;     
+    margin: 20px auto;  
+    padding: 12px 25px;
+    background-color: red;
+    color: white;
+    border-radius: 8px;
+    font-size: 18px;
+    width: fit-content;  
+    border: 2px solid darkred;
+}
+
+.delete-button:hover{
+    background-color: lightgoldenrodyellow;
+    color: darkred;
+    box-shadow: 5px 5px 5px lightcoral;
+}
