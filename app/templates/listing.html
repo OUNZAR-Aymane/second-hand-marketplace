@@ -28,11 +28,11 @@
         <p><strong>Seller email:</strong> {{ listing.seller.email }}</p>
         <p> <strong>Created on:</strong> {{ listing.created_at[:16].replace('T', ' at ') }}</p>
     </div>
-    {% if listing.seller.email != user_email %}
-        <button class="purchase-button">Purchase</button>
+    {% if listing.seller.email != user.email %}
+        <button class="purchase-button" data-id="{{ listing.id }}" data-address="{{ user.addresses[0].id if user and user.addresses else '' }}" data-email="{{ user.email }}">Purchase</button>
     {% endif %}
-    {% if listing.seller.email == user_email and listing.status.value == 'active' %}
-        <button class="delete-button" data-id="{{ listing.id }}" data-email="{{ user_email }}">Delete</button>
+    {% if listing.seller.email == user.email and listing.status.value == 'active' %}
+        <button class="delete-button" data-id="{{ listing.id }}" data-email="{{ user.email }}">Delete</button>
     {% endif %}
 </div>
 
