@@ -11,7 +11,3 @@ def profile():
     else:
         return redirect(url_for('web.login'))
     
-@web_bp.route('/new_listing')
-@login_required
-def create_listing():
-    return render_template('new_listing.html')
