@@ -1,7 +1,7 @@
 from .config import web_bp
 from flask import render_template, request
 from flask_login import login_required, current_user
-from ..database.models import Listing
+from ..database.models import Listing, User
 
 
 @web_bp.route('/new_listing')
@@ -14,5 +14,4 @@ def create_listing():
 def listing_page():
     listing_id = request.args.get("id")
     listing = Listing.query.filter_by(id=listing_id).first()
-
-    return render_template("listing.html", listing= listing, user_email= current_user.email if current_user.is_authenticated else None)
+    return render_template("listing.html", listing= listing, user=current_user if current_user.is_authenticated else None)
