@@ -156,7 +156,7 @@ def listing_page():
     listing_id = request.args.get("id")
     listing = Listing.query.filter_by(id=listing_id).first()
 
-    return render_template("listing.html", listing= listing, user_email= current_user.email if current_user.is_authenticated else None)
+    return render_template("listing.html", listing= listing, user= current_user if current_user.is_authenticated else None)
 
 @api_bp.route("/listings_by_user/<int:user_id>", methods=["GET"])
 def get_listings_by_user(user_id):
