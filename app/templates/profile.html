@@ -5,11 +5,14 @@
 {% endblock %}
 
 {% block content %}
-<h1 class="title">
+
+<h1 id="welcoming">
   Welcome, {{ email }} !
 </h1>
+
 <div id="content" data-user-id="{{ id }}"></div>
 <script src="/static/js/profile.js"></script>
+
 <div>
   <button id="showCredits">Credits</button>
 </div>
