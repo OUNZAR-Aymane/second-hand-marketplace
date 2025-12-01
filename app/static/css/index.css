@@ -66,8 +66,8 @@
 }
 
 .listing:hover {
-    background-color: rgb(125, 216, 125);
-    box-shadow: 8px 8px 20px lightseagreen;
+    background-color: skyblue;
+    box-shadow: 5px 5px 15px grey;
 }
 
 .listing img {
