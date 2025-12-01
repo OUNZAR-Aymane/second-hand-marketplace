@@ -8,11 +8,11 @@ fetch("http://localhost:5000/api/categories_with_listings")
 
             // Création du bloc catégorie
             const catBlock = document.createElement("div");
-            catBlock.className = "category-block";
+            catBlock.className = "block";
 
             // Titre de la catégorie
             const title = document.createElement("div");
-            title.className = "category-title";
+            title.className = "block-title";
             title.textContent = cat.name;
             catBlock.appendChild(title);
 

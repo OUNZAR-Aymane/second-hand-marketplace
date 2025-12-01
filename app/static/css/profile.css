@@ -1,7 +1,6 @@
-.title {    
+#welcoming {    
     font-size: 32px;
     font-weight: bold;
-    margin-bottom: 20px;
     text-align: center;
 }
 
@@ -69,4 +68,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+#credit-balance {
+    font-size: 20px;
+    margin-left: 32px;
 }

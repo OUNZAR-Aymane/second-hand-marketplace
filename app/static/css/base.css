@@ -3,34 +3,24 @@
     text-align: center;
     font-size: 36px;
     font-weight: bold;
-    margin-top: 20px;
-    margin-bottom: 20px;
-    /* animation: 4s linear 0s infinite running myColorChange; */
+    margin-top: 5px;
+    margin-left: 5px;
+    margin-right: 5px;
+    /*animation: 4s linear 0s infinite running myColorChange;*/
+    background-color: skyblue;
 }
 /*
 @keyframes myColorChange {
-    25%{background-color: lightgreen;}
-    50%{background-color: lightcoral;}
-    75%{background-color: turquoise;}
-    100%{background-color: gold;}
+    50%{background-color: lightgreen;}
+    100%{background-color: skyblue;}
 }
 */
-#p1 {
-    color: black;
-    background-color: lightyellow;
-    border-style:groove;
-    border-width: 7px;
-    border-color: greenyellow;
-    border-radius: 10px;
-    padding: 5px;
-    margin: 20px;
-}
 
-.category-block {
+.block {
     margin: 25px;
 }
 
-.category-title {
+.block-title {
     font-size: 24px;
     font-weight: bold;
     margin-bottom: 15px;

@@ -1,6 +1,10 @@
 {% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/create_listing.css') }}">
+{% endblock %}
+
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/new_listing.css') }}">
 <script>
   window.API_URLS = {
     categories: "{{ url_for('api.get_categories') }}",
@@ -9,7 +13,7 @@
   }
   window.CURRENT_USER_EMAIL = "{{ current_user.email }}";
 </script>
-<script src="{{ url_for('static', filename='js/new_listing.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/create_listing.js') }}" defer></script>
 <div class="row py-4">
     <div class="col-lg-6 mx-auto">
 
