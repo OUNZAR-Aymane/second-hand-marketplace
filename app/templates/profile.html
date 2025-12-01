@@ -18,10 +18,11 @@
 <h1 id="welcoming">
   Welcome, {{ user.email }} !
 </h1>
+<h2 id="credit-balance"><u>Current Credit Balance</u>: {{ user.credits_cents }} cents</h2>
 
 <ul class="nav nav-tabs" id="myTab" role="tablist">
   <li class="nav-item" role="presentation">
-    <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button" role="tab" aria-controls="listings" aria-selected="true">Listings</button>
+    <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button" role="tab" aria-controls="listings" aria-selected="true">My listings</button>
   </li>
   <li class="nav-item" role="presentation">
     <button class="nav-link " id="creditsLedger-tab" data-bs-toggle="tab" data-bs-target="#creditsLedger" type="button" role="tab" aria-controls="creditsLedger" aria-selected="false">Credits ledger</button>
