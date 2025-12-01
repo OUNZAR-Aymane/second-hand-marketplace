@@ -21,7 +21,7 @@
 .listing-card .card-img-top {
   height: 200px;    /* adjust as needed */
   width: 200px;     /* adjust as needed */
-  object-fit: cover;    /* crop instead of squish */
+  object-fit: contain;    /* crop instead of squish */
   padding : 5px;
 }
 
