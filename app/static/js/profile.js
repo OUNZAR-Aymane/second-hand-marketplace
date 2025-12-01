@@ -1,41 +1,40 @@
-const content = document.getElementById("content");
-const userId = content.dataset.userId;
+const listings = window.USER_LISTINGS.listings;
+const listingsContainer = document.getElementById("listing-container");
 
-console.log("User ID from HTML =", userId);
+Array.from(listings).forEach(listing => {
 
-fetch(`http://localhost:5000/api/listings_by_user/${userId}`)
-    .then(res => res.json())
-    .then(data => {
-        const block = document.createElement("div");
-        block.className = "block";
+    const col = document.createElement("div");
+    col.className = "col-12 col-sm-6 col-md-4 col-lg-3 d-flex";
 
-        // Titre
-        const title = document.createElement("div");
-        title.className = "block-title";
-        title.textContent = "My listings";
-        block.appendChild(title);
+    const listingDiv = document.createElement("div");
+    listingDiv.className = "card listing-card";
+    const img = document.createElement("img");
+    img.className = "card-img-top";
 
-        data.forEach(listing => {
-            const listingDiv = document.createElement("div");
-            listingDiv.className = "listing";
-            listingDiv.style.cursor = "pointer";
-            listingDiv.addEventListener("click", () => {
-                window.location.href = `/listing?id=${listing.id}`;
-            });
+    const thumbnailPhoto = listing.photos.find(photo => photo.is_thumbnail);
+    img.src = thumbnailPhoto.url;
+    img.alt = "Listing Image";
+    listingDiv.appendChild(img);
+    
+    const cardBody = document.createElement("div");
+    cardBody.className = "card-body";
+    const title = document.createElement("h5");
+    title.className = "card-title";
+    title.textContent = listing.title;
+    cardBody.appendChild(title);
 
-            const img = document.createElement("img");
-            img.src = listing.thumbnail_url || "/static/img/sample.jpg";
-            img.alt = listing.title;
-            listingDiv.appendChild(img);
+    const description = document.createElement("p");
+    description.className = "card-text listing-description";
+    description.textContent = listing.description;
+    cardBody.appendChild(description);
 
-            const caption = document.createElement("div");
-            caption.className = "listing-caption";
-            caption.textContent = listing.title;
-            listingDiv.appendChild(caption);
+    const viewButton = document.createElement("a");
+    viewButton.className = "btn btn-primary";
+    viewButton.href = window.PAGE_URLS.listing_page + `?listing_id=${listing.id}`;
+    viewButton.textContent = "View Listing";
 
-            block.appendChild(listingDiv);
-        });
-
-        content.appendChild(block);
-    })
-    .catch(err => console.error("Erreur API:", err));
+    cardBody.appendChild(viewButton);
+    listingDiv.appendChild(cardBody);
+    col.appendChild(listingDiv);
+    listingsContainer.appendChild(col);
+    });
