@@ -48,3 +48,25 @@
     font-weight: bold;
     font-size: 18px;
 }
+
+#listings {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.listing-card {
+  max-width: 18rem;     /* control card width */
+}
+
+.listing-card .card-img-top {
+  height: 200px;    /* adjust as needed */
+  width: 200px;     /* adjust as needed */
+  object-fit: cover;    /* crop instead of squish */
+  padding : 5px;
+}
+
+.listing-description {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
