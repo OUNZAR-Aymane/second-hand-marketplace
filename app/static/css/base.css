@@ -6,14 +6,12 @@
     margin-top: 20px;
     margin-bottom: 20px;
     animation: 4s linear 0s infinite running myColorChange;
-    background-color: gold;
+    background-color: skyblue;
 }
 
 @keyframes myColorChange {
-    25%{background-color: lightgreen;}
-    50%{background-color: lightcoral;}
-    75%{background-color: turquoise;}
-    100%{background-color: gold;}
+    50%{background-color: lightgreen;}
+    100%{background-color: skyblue;}
 }
 
 #p1 {
