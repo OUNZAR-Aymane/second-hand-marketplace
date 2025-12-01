@@ -2,45 +2,63 @@
 
 {% block head %}
 <link rel="stylesheet" href="/static/css/profile.css">
+<script>
+  window.USER_LISTINGS = {
+    listings: {{ listings|tojson|safe }}
+  };
+  window.PAGE_URLS = {
+    listing_page: "{{ url_for('web.listing_page') }}"
+  };
+</script>
+<script src="/static/js/profile.js" defer></script>
 {% endblock %}
 
 {% block content %}
 <h1 class="title">
   Welcome, {{ email }}!
 </h1>
-<div id="content" data-user-id="{{ id }}"></div>
-<script src="/static/js/profile.js"></script>
-<div>
-  <button id="showCredits">Credits</button>
+
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button" role="tab" aria-controls="listings" aria-selected="true">Listings</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link " id="creditsLedger-tab" data-bs-toggle="tab" data-bs-target="#creditsLedger" type="button" role="tab" aria-controls="creditsLedger" aria-selected="false">Credits ledger</button>
+  </li>
+</ul>
+<div class="tab-content" id="myTabContent">
+  <div class="tab-pane fade show active" id="listings" role="tabpanel" aria-labelledby="listings-tab">
+    <div class="container mt-4">
+      <div id="listing-container" class="row g-3"></div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="creditsLedger" role="tabpanel" aria-labelledby="creditsLedger-tab">
+    <div class="container mt-4">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Description</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Balance After</th>
+            <th scope="col">Related purchase</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in credits_ledger %}
+          <tr>
+            <td>{{ entry.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td>{{ entry.type }}</td>
+            <td>{{ entry.amount }}</td>
+            <td>{{ entry.balance_after }}</td>
+            <td>{{ entry.balance_after }}</td>
+            <td><button>View</button></td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
-<div>
-  <p id="creditsField"></p>
-</div>
-<script>
-  const email = "{{ email }}";
-  button = document.getElementById("showCredits");
-  field = document.getElementById("creditsField");
-  button.addEventListener("click", listCredits);
-  async function listCredits() {
-    console.log("Clicked");
-    const url = "{{ url_for('api.get_ledger', _external=True) }}";
-    console.log(url);
-    try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "X-User-Email": "{{ email }}",
-        }
-      });
-      if (!response.ok) {
-        throw new Error(`Response status: ${response.status}`);
-      }
-      const result = await response.json();
-      field.textContent = JSON.stringify(result, null, 2);
-      
-    } catch (error) {
-      console.error(error.message);
-    }
-  }
-</script>
 {% endblock %}
