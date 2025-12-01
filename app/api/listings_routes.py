@@ -156,7 +156,6 @@ def get_listings_by_user(user_id):
     listings = Listing.query.filter_by(seller_id=user_id).all()
     listings_data = []
     for listing in listings:
-
         dict = listing.to_dict()
         thumbnail = next((p.url for p in listing.photos if p.is_thumbnail), None)
         dict['thumbnail_url'] = thumbnail
