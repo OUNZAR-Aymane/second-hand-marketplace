@@ -29,7 +29,7 @@ fetch("http://localhost:5000/api/categories_with_listings")
 
                 // Image
                 const img = document.createElement("img");
-                img.src = listing.thumbnail_url || "/static/img/sample.jpg"; // si photo ne passe pas
+                img.src = listing.thumbnail_url
                 img.alt = listing.title;
                 listingDiv.appendChild(img);
 

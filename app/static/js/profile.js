@@ -30,7 +30,7 @@ Array.from(listings).forEach(listing => {
 
     const viewButton = document.createElement("a");
     viewButton.className = "btn btn-primary";
-    viewButton.href = window.PAGE_URLS.listing_page + `?listing_id=${listing.id}`;
+    viewButton.href = `/listing?id=${listing.id}`;
     viewButton.textContent = "View Listing";
 
     cardBody.appendChild(viewButton);

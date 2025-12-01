@@ -11,7 +11,7 @@ def profile():
         credits = current_user.credits
         listings_data = [listing.to_dict() for listing in listings]
         credits_data = [credit.to_dict() for credit in credits]
-        return render_template('profile.html',  email=current_user.email, id=current_user.id, listings=listings_data, credits=credits_data)
+        return render_template('profile.html',  user=current_user, listings=listings_data, credits=credits_data)
     else:
         return redirect(url_for('web.login'))
     

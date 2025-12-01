@@ -1,9 +1,8 @@
-from flask import app, jsonify, render_template, request, Response
+from flask import jsonify, request, Response
 from ..database.models import User, Listing, ListingStatus, Photo
 from ..database.database import db
 from datetime import timezone, datetime
 from .config import api_bp, ADMIN_EMAIL
-from flask_login import current_user
 
 def validate_photos(photos_data):
     if not (1 <= len(photos_data) <= 12):
