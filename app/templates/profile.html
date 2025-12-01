@@ -7,10 +7,12 @@
 {% block content %}
 
 <h1 id="welcoming">
-  Welcome, {{ email }} !
+  Welcome, {{ user.email }} !
 </h1>
+<h2 id="credit-balance"><u>Current Credit Balance</u>: {{ user.credits_cents }} cents</h2>
 
-<div id="content" data-user-id="{{ id }}"></div>
+<!-- Adding the user's listings -->
+<div id="content" data-user-id="{{ user.id }}"></div>
 <script src="/static/js/profile.js"></script>
 
 <div>
@@ -20,7 +22,7 @@
   <p id="creditsField"></p>
 </div>
 <script>
-  const email = "{{ email }}";
+  const email = "{{ user.email }}";
   button = document.getElementById("showCredits");
   field = document.getElementById("creditsField");
   button.addEventListener("click", listCredits);
@@ -32,7 +34,7 @@
       const response = await fetch(url, {
         method: "GET",
         headers: {
-          "X-User-Email": "{{ email }}",
+          "X-User-Email": "{{ user.email }}",
         }
       });
       if (!response.ok) {
