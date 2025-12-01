@@ -5,17 +5,16 @@
     font-weight: bold;
     margin-top: 20px;
     margin-bottom: 20px;
-    animation: 4s linear 0s infinite running myColorChange;
-    background-color: gold;
+    /* animation: 4s linear 0s infinite running myColorChange; */
 }
-
+/*
 @keyframes myColorChange {
     25%{background-color: lightgreen;}
     50%{background-color: lightcoral;}
     75%{background-color: turquoise;}
     100%{background-color: gold;}
 }
-
+*/
 #p1 {
     color: black;
     background-color: lightyellow;
