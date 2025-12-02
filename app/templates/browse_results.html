@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h3>Results: {{ total_items }} listings.</h3>
+
+    <!-- Results list -->
+    <!-- Adding the listings section ---->
+    <div id="results-data"
+        data-total-items="{{ total_items }}"
+        data-total-pages="{{ total_pages }}"
+        data-page="{{ page }}"
+        data-items = '{{ items | tojson | safe }}'
+        data-size ="{{ page_size }}">
+    </div>
+    <div id="content"></div>
+    <script src="/static/js/browse_results.js"></script>
+
+    <!-- Pagination -->
+    {% if total_pages >= 1 %}
+    <form method="POST" action="{{ url_for('web.browse_post') }}" class="mt-4 d-flex gap-2">
+
+        <!-- Hidden fields to preserve filters -->
+        <input type="hidden" name="q" value="{{ request.form.get('q') }}">
+        <input type="hidden" name="category_id" value="{{ request.form.get('category_id') }}">
+        <input type="hidden" name="min_price_cents" value="{{ request.form.get('min_price_cents') }}">
+        <input type="hidden" name="max_price_cents" value="{{ request.form.get('max_price_cents') }}">
+        <input type="hidden" name="min_total_cents" value="{{ request.form.get('min_total_cents') }}">
+        <input type="hidden" name="max_total_cents" value="{{ request.form.get('max_total_cents') }}">
+        <input type="hidden" name="sort" value="{{ request.form.get('sort') }}">
+        <input type="hidden" name="order" value="{{ request.form.get('order') }}">
+        <input type="hidden" name="page_size" value="{{ page_size }}">
+
+        <!-- Prev button -->
+        <button {% if page<=1 %}disabled{% endif %} class="btn btn-secondary" name="page" value="{{ page - 1 }}">Previous</button>
+
+        <!-- Page number buttons -->
+        {% for p in range(1, total_pages + 1) %}
+            <button {% if p==page %}class="btn btn-primary"{% else %}class="btn btn-secondary"{% endif %} name="page" value="{{ p }}">{{ p }}</button>
+        {% endfor %}
+
+        <!-- Next button -->
+        <button {% if page>=total_pages %}disabled{% endif %} class="btn btn-secondary" name="page" value="{{ page + 1 }}">Next</button>
+    </form>
+    {% endif %}
+
+</div>
+
+{% endblock %}
