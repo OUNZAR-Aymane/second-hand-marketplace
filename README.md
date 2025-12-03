@@ -39,6 +39,7 @@ Frontend:
   - Added the web routes to travel the web pages.
 
 🗄️  Project structure 
+'''
 ├── app
 │   ├── __init__.py
 │   ├── api // the api Tier A routes
@@ -134,5 +135,6 @@ Frontend:
 │   ├── test_users.py
 │   └── utils.py
 └── web
-    └── __pycache__
-        └── routes.cpython-312.pyc
+     └── __pycache__
+'''
+
