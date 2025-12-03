@@ -19,8 +19,8 @@ Run the unit tests in the /app/tests folder.
 
 The database has also already been popolated in the /app/database/database.py file with a User (admin) and some of it listings to test the frontend.
 
-Role	Email	         Password
-Admin	admin@test.test adminpass
+email: admin@imt.test
+password: adminpass
 
 You can add new users (buyers and sellers) by signing up and logging in.
 However you have to enter an adress to purchase (as specified in the Tier A).
