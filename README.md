@@ -2,18 +2,26 @@
 
 This is a platform dedicated to selling and buying second-hand clothes and accessories.
 
+---
+
 📦 Installation
 
 Clone this project from GitLab ussing this link https://gitlab-df.imt-atlantique.fr/web-app-2025-2026/group-12/second-hand-marketplace.git
+
+---
 
 ▶️ Running the Application
 
 Use a virtual environment to lunch the app, install the required dependencies listed in requirements.txt in the virtual environment.
 Then run in the app directory: python -m app.app
 
+---
+
 🧪 Running Tier A API Tests
 
 Run the unit tests in the /app/tests folder.
+
+---
 
 👤 Test Accounts
 
@@ -24,6 +32,8 @@ password: adminpass
 
 You can add new users (buyers and sellers) by signing up and logging in.
 However you have to enter an adress to purchase (as specified in the Tier A).
+
+---
 
 🏗️ Technical Choices
 
@@ -38,8 +48,10 @@ Frontend:
   - Using HTML, CSS, JS, and Jinja2 (static and templates folders)
   - Added the web routes to travel the web pages.
 
+---
+
 🗄️  Project structure 
-'''
+```
 ├── app
 │   ├── __init__.py
 │   ├── api // the api Tier A routes
@@ -135,6 +147,6 @@ Frontend:
 │   ├── test_users.py
 │   └── utils.py
 └── web
-     └── __pycache__
-'''
+    └── __pycache__
+```
 
