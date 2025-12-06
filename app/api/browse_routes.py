@@ -42,8 +42,10 @@ def browse_listings():
     if page and page_size:
         listings_paginated = listings_query.paginate(page=page, per_page=page_size, error_out=False)
         listings = listings_paginated.items
+        total_items = listings_paginated.total
     else:
         listings = listings_query.all()
+        total_items = len(listings)
     listings_dicts = []
     for listing in listings:
         item_price_cents = listing.price_cents
@@ -58,4 +60,4 @@ def browse_listings():
         listing_dict['insurance_part_cents'] = insurance_part_cents
         listing_dict['total_cents'] = total_cents
         listings_dicts.append(listing_dict)
-    return jsonify({'items': listings_dicts, 'total_items': len(listings_dicts), 'page': page, 'page_size': page_size}), 200
+    return jsonify({'items': listings_dicts, 'total_items': total_items, 'page': page, 'page_size': page_size}), 200
