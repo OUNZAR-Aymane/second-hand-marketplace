@@ -1,5 +1,124 @@
 {% extends "base.html" %}
 
-{% block content %}
+{% block head %}
+<link rel="stylesheet" href="/static/css/purchase.css">
+{% endblock %}
 
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div id="photos-gallery" class="col-12 col-md-6">
+            <div class="thumbnail mb-3">
+                <img id="main-photo" src="" alt="Main Listing Photo">
+            </div>
+            <div class="photos-container">
+                <div class="image-area">
+                    {% for photo in listing.photos %}
+                    <img src="{{ photo.url }}" class="all-photos" alt="Listing Photo {{ loop.index }}">
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div id="purchase-details" class="col-12 col-md-6">
+            <h2>{{ listing.title }}</h2>
+            <p><strong>Description:</strong> {{ listing.description }}</p>
+            <p><strong>Price:</strong> {{ purchase.item_price_cents }} cents</p>
+            <p><strong>Shipping price:</strong> {{ purchase.shipping_cents }} cents</p>
+            {% if is_buyer %}
+            <p><strong>Seller email:</strong> {{ purchase.seller_email }}</p>
+            {% elif is_seller %}
+            <p><strong>Buyer email:</strong> {{ purchase.buyer_email }}</p>
+            {% endif %}
+            <p>
+            <strong>Purchase status:</strong>
+            <span id="purchase-status">{{ purchase.status.value|title }}</span>
+            </p>
+            {% if is_buyer and not is_terminal %}
+            <div class="mt-3">
+                <label for="status-select" class="form-label">Declare purchase status</label>
+                <select id="status-select" class="form-select">
+                    <option value="OK">Everything is OK</option>
+                    <option value="NOT_RECEIVED">I did not receive the item</option>
+                    <option value="NOT_AS_DESCRIBED">Item not as described</option>
+                </select>
+                <button id="declare-status-btn" class="btn btn-primary mt-2">
+                Submit
+                </button>
+                <div id="status-message" class="mt-2 text-muted"></div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        const allPhotos = document.querySelectorAll(".all-photos");
+        const mainPhoto = document.getElementById("main-photo");
+        const photos = {{ listing_photos|tojson|safe }};
+
+        mainPhoto.src = photos.find(photo => photo.is_thumbnail).url;
+        console.log("Main photo set to:", mainPhoto.src);
+
+        allPhotos.forEach(photo => {
+            photo.addEventListener("click", function() {
+                mainPhoto.src = this.src; // Update main photo on click
+            });
+        });
+
+
+    const btn = document.getElementById("declare-status-btn");
+    if (!btn) return;  // seller view: no button
+
+    const statusSelect = document.getElementById("status-select");
+    const statusSpan = document.getElementById("purchase-status");
+    const statusMessage = document.getElementById("status-message");
+
+    btn.addEventListener("click", async () => {
+        const chosenStatus = statusSelect.value;
+
+        try {
+        const res = await fetch("{{ url_for('api.declare_purchase', purchase_id=purchase.id) }}", {
+            method: "POST",
+            headers: {
+            "Content-Type": "application/json",
+            "X-User-Email": "{{ current_user.email }}",  // matches your API contract
+            },
+            body: JSON.stringify({ status: chosenStatus }),
+        });
+
+        if (res.ok) {
+            // API may not return JSON; if needed, just update UI locally
+            // Map declared status -> display string
+            let display;
+            if (chosenStatus === "OK") {
+            display = "Closed";
+            } else if (chosenStatus === "NOT_RECEIVED" || chosenStatus === "NOT_AS_DESCRIBED") {
+            display = "Refunded";
+            } else {
+            display = chosenStatus.toLowerCase();
+            }
+            statusSpan.textContent = display;
+            statusMessage.textContent = "Status updated successfully.";
+            statusMessage.classList.remove("text-danger");
+            statusMessage.classList.add("text-success");
+        } else {
+            let errorText = "Failed to update status.";
+            try {
+            const data = await res.json();
+            if (data.error) errorText = data.error;
+            } catch (_) {}
+            statusMessage.textContent = errorText;
+            statusMessage.classList.remove("text-success");
+            statusMessage.classList.add("text-danger");
+        }
+        } catch (err) {
+        statusMessage.textContent = "Network error while updating status.";
+        statusMessage.classList.remove("text-success");
+        statusMessage.classList.add("text-danger");
+        console.error(err);
+        }
+    });
+    });
+</script>
 {% endblock %}

@@ -1,18 +1,18 @@
 # ======================================================================
-# openapi.yaml â€” IMT Second-Hand Marketplace (Tier A / MINIMUM)
+# openapi.yaml — IMT Second-Hand Marketplace (Tier A / MINIMUM)
 # ======================================================================
 # PURPOSE
 # ------
 # This is the **teacher-provided OpenAPI 3.1 specification** for the
 # *minimum* feature set (Tier A) that every student team MUST implement
 # exactly. Passing the automated tests against this spec yields a
-# passing grade; â€œextrasâ€ (Tier B) are separate and are NOT specified
+# passing grade; “extras” (Tier B) are separate and are NOT specified
 # here.
 #
 # SCOPE
 # -----
 # - **Only** HTTP methods used: GET, POST, PUT, DELETE.
-# - All currency values are **integers in euro cents** (e.g., â‚¬12.34 â†’ 1234).
+# - All currency values are **integers in euro cents** (e.g., €12.34 → 1234).
 # - Server-side totals must use the Buyer-Protection configuration.
 # - Authentication for automated tests is simulated via HTTP header
 #   `X-User-Email` (see `components.securitySchemes.testUserHeader`).
@@ -21,7 +21,7 @@
 #
 # TERMINOLOGY
 # -----------
-# - â€œBuyer-Protectionâ€ (â€œinsuranceâ€) fee = percentage of item price
+# - “Buyer-Protection” (“insurance”) fee = percentage of item price
 #   (shipping excluded) **rounded to nearest cent with halves upwards**,
 #   plus a fixed bias (flat fee) in cents. See the normative formula
 #   under `components.schemas.BuyerProtectionConfig` and in the
@@ -58,9 +58,9 @@
 #      (type `purchase`, negative amount) and for the seller (type
 #      `sale_payout`, positive amount equal to `item_price_cents +
 #      shipping_cents`). The insurance part is kept by the system.
-#   3) Buyer may call `/declare` exactly once. If `OK` â†’ status `closed`
-#      (no money movement). If `NOT_RECEIVED` or `NOT_AS_DESCRIBED` â†’
-#      refund exactly `item_price_cents + shipping_cents` to the **buyerâ€™s**
+#   3) Buyer may call `/declare` exactly once. If `OK` → status `closed`
+#      (no money movement). If `NOT_RECEIVED` or `NOT_AS_DESCRIBED` →
+#      refund exactly `item_price_cents + shipping_cents` to the **buyer’s**
 #      credits (type `refund`), leaving seller payout unchanged; status
 #      `refunded`. Subsequent calls MUST return 409.
 # - **Search Semantics:** Full-text search `q` MUST match case-insensitively
@@ -69,7 +69,7 @@
 #
 openapi: 3.1.0
 info:
-  title: IMT Second-Hand Marketplace â€” Tier A (Minimum)
+  title: IMT Second-Hand Marketplace — Tier A (Minimum)
   version: 1.0.0
   description: |
     Teacher-provided API for automated testing. All strings and test
@@ -88,7 +88,7 @@ tags:
   - name: users
     description: User registration and admin deletion.
   - name: addresses
-    description: Manage the authenticated userâ€™s delivery addresses.
+    description: Manage the authenticated user’s delivery addresses.
   - name: listings
     description: Seller listing CRUD and listing details (publicly readable if active).
   - name: browse
@@ -190,7 +190,7 @@ components:
               value: { error: "Bad request: listing not active" }
     PayloadTooLargeError:
       description: |
-        The uploaded file exceeds the serverâ€™s maximum size limit.
+        The uploaded file exceeds the server’s maximum size limit.
         The server SHOULD set a clear limit (e.g., 5 MiB) and enforce it strictly.
       content:
         application/json:
@@ -406,7 +406,7 @@ components:
         - `total_cents = P + shipping_cents + insurance_part_cents`
 
         Rounding: `round_half_up(x)` rounds to the nearest integer with
-        halves upwards (e.g., 12.5 â†’ 13, 12.49 â†’ 12, -12.5 â†’ -12). Since
+        halves upwards (e.g., 12.5 → 13, 12.49 → 12, -12.5 → -12). Since
         `P >= 0` and `r >= 0`, inputs are non-negative.
 
         **Example:**
@@ -724,7 +724,7 @@ paths:
     get:
       tags: [addresses]
       operationId: listMyAddresses
-      summary: List the authenticated userâ€™s addresses
+      summary: List the authenticated user’s addresses
       security: [ { testUserHeader: [] } ]
       responses:
         '200':
@@ -793,7 +793,7 @@ paths:
                 postal_code: { type: string, minLength: 1, maxLength: 20 }
             examples:
               replaceAll:
-                value: { line1: "99 Quai de Jemmapes", line2: "BÃ¢t A", city: "Paris", postal_code: "75010" }
+                value: { line1: "99 Quai de Jemmapes", line2: "Bât A", city: "Paris", postal_code: "75010" }
       responses:
         '200':
           description: Updated address
@@ -977,8 +977,8 @@ paths:
         - Pagination: `page` (1-based) and `page_size` (max 50).
 
         **Computation example** (with config r=5.5, b=200):
-        - price=4500, shipping=800 â†’ percent_part=round(4500*5.5/100)=248
-          â†’ insurance=248+200=448 â†’ total=4500+800+448=5748.
+        - price=4500, shipping=800 → percent_part=round(4500*5.5/100)=248
+          → insurance=248+200=448 → total=4500+800+448=5748.
       parameters:
         - in: query
           name: q
@@ -1059,7 +1059,7 @@ paths:
       operationId: topupCredits
       summary: Magic top-up credits for the authenticated user
       description: |
-        Increases the callerâ€™s credits by the requested amount. Records a
+        Increases the caller’s credits by the requested amount. Records a
         `topup` transaction. Amount MUST be >= 1 cent.
       security: [ { testUserHeader: [] } ]
       requestBody:
@@ -1092,7 +1092,7 @@ paths:
     get:
       tags: [credits]
       operationId: getLedger
-      summary: Get the authenticated userâ€™s credit transactions and balance
+      summary: Get the authenticated user’s credit transactions and balance
       security: [ { testUserHeader: [] } ]
       responses:
         '200':
@@ -1215,9 +1215,9 @@ paths:
         Callable **only by the buyer** of this purchase. May be called
         **exactly once** while status is `paid` or `delivered`.
 
-        - `OK` â†’ status `closed`; no balance changes.
-        - `NOT_RECEIVED` or `NOT_AS_DESCRIBED` â†’ refund exactly
-          `(item_price_cents + shipping_cents)` to the buyerâ€™s credits
+        - `OK` → status `closed`; no balance changes.
+        - `NOT_RECEIVED` or `NOT_AS_DESCRIBED` → refund exactly
+          `(item_price_cents + shipping_cents)` to the buyer’s credits
           (type `refund`), keep the insurance; status `refunded`.
 
         Returns 409 if already in a terminal status (`closed` or `refunded`).
@@ -1263,7 +1263,7 @@ paths:
         **File name / URL shape:** The server MAY rename or hash the file; the
         returned URL is an opaque identifier for clients. Clients MUST NOT make
         assumptions about extensions or directory layout.
-        **Idempotency:** The server MAY deduplicate content (same bytes â†’ same URL)
+        **Idempotency:** The server MAY deduplicate content (same bytes → same URL)
         or store duplicates; clients MUST NOT depend on either behavior.
 
         The server SHOULD also set a `Location` header to the returned URL.
@@ -1319,7 +1319,7 @@ paths:
         Returns the original stored image **as binary**. This endpoint is public
         (no authentication), since listing pages need to embed images.
 
-        - The server MUST respond with the original imageâ€™s `Content-Type`
+        - The server MUST respond with the original image’s `Content-Type`
           (e.g., `image/jpeg`, `image/png`, `image/webp`).
         - The server MAY apply standard cache headers (e.g., `Cache-Control`).
         - `photo_id` is an **opaque** identifier (it may include an extension).

@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, render_template
 from flask_cors import CORS
 from .database.database import db, init_database
 from flask_login import LoginManager
@@ -34,6 +34,17 @@ with app.app_context():
 
 app.register_blueprint(web_bp)
 app.register_blueprint(api_bp)
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template("templates/errors/404.html"), 404
+
+@app.errorhandler(403)
+def forbidden(e):
+    return render_template("templates/errors/403.html"), 403
+@app.errorhandler(500)
+def server_error(e):
+    return render_template("templates/errors/500.html"), 500
 
 login_manager = LoginManager()
 login_manager.login_view = 'web.login'

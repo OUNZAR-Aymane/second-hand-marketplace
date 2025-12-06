@@ -14,53 +14,251 @@
 {% endblock %}
 
 {% block content %}
+<div class="container my-4">
+  <!-- Profile header / details -->
+  <div class="profile-details row mb-4">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title mb-3">Account details</h2>
 
-<h1 id="welcoming">
-  Welcome, {{ user.email }} !
-</h1>
-<h2 id="credit-balance"><u>Current Credit Balance</u>: {{ user.credits_cents }} cents</h2>
+          <p class="mb-1">
+            <strong>Email:</strong> {{ user.email }}
+          </p>
 
-<ul class="nav nav-tabs" id="myTab" role="tablist">
-  <li class="nav-item" role="presentation">
-    <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button" role="tab" aria-controls="listings" aria-selected="true">My listings</button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button class="nav-link " id="creditsLedger-tab" data-bs-toggle="tab" data-bs-target="#creditsLedger" type="button" role="tab" aria-controls="creditsLedger" aria-selected="false">Credits ledger</button>
-  </li>
-</ul>
-<div class="tab-content" id="myTabContent">
-  <div class="tab-pane fade show active" id="listings" role="tabpanel" aria-labelledby="listings-tab">
-    <div class="container mt-4">
-      <div id="listing-container" class="row g-3"></div>
+          <p class="mb-1">
+            <strong>Current credit balance:</strong> {{ user.credits_cents }} cents
+          </p>
+
+          <div class="mb-1">
+            <strong>Addresses:</strong>
+            {% if user.addresses %}
+              <div class="mt-1">
+                {% for address in user.addresses %}
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span>
+                    {{ address.line1 }}
+                    {% if address.line2 %}, {{ address.line2 }}{% endif %},
+                    {{ address.postal_code }}, {{ address.city }}
+                  </span>
+                        <button
+                          type="button"
+                          class="btn btn-link btn-sm p-0 ms-2"
+                          data-bs-toggle="modal"
+                          data-bs-target="#addressModal"
+                          data-address-id="{{ address.id }}"
+                          data-line1="{{ address.line1 }}"
+                          data-line2="{{ address.line2 or '' }}"
+                          data-city="{{ address.city }}"
+                          data-postal-code="{{ address.postal_code }}"
+                        >
+                          Edit
+                        </button>
+                </div>
+                    {% endfor %}
+              </div>
+            {% else %}
+              <span class="text-muted">No address on file yet</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-footer d-flex flex-wrap gap-2">
+          <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#creditsModal">
+            Add credits
+          </button>
+
+          <div class="modal fade" id="creditsModal" tabindex="-1" aria-labelledby="creditsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <form class="needs-validation" novalidate>
+                  <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="creditsModalLabel">Credits top-up</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p>Add credits to your account.</p>
+                      <div class="mb-3">
+                        <label for="creditAmount" class="form-label">Amount (in cents)</label>
+                        <input type="number" class="form-control" id="creditAmount" placeholder="Enter amount" min="0" required>
+                        <div class="invalid-feedback">
+                          Please enter a valid amount.
+                        </div>
+                      </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add credits</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addressModal">
+            {% if user.addresses %}Change address{% else %}Add address{% endif %}
+          </button>
+          <div class="modal fade" id="addressModal" tabindex="-1" aria-labelledby="addressModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <form class="needs-validation" id="addressForm" novalidate>
+                  <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="addressModalLabel">Edit address</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p>Edit your address.</p>
+                      <div class="mb-3">
+                        <label for="addressLine1" class="form-label">Address Line 1</label>
+                        <input type="text" class="form-control" id="addressLine1" required>
+                        <div class="invalid-feedback">
+                          Please enter Address Line 1
+                        </div>
+                      </div>
+                      <div class="mb-3">
+                        <label for="addressLine2" class="form-label">Address Line 2</label>
+                        <input type="text" class="form-control" id="addressLine2">
+                      </div>
+                      <div class="mb-3">
+                        <label for="city" class="form-label">City</label>
+                        <input type="text" class="form-control" id="city" required>
+                        <div class="invalid-feedback">
+                          Please enter City
+                        </div>
+                      </div>
+                      <div class="mb-3"> 
+                        <label for="postalCode" class="form-label">Postal Code</label>
+                        <input type="text" class="form-control" id="postalCode" required>
+                        <div class="invalid-feedback">
+                          Please enter Postal Code
+                        </div>
+                      </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save address</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="tab-pane fade" id="creditsLedger" role="tabpanel" aria-labelledby="creditsLedger-tab">
-    <div class="container mt-4">
-      <table class="table">
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Description</th>
-            <th scope="col">Amount</th>
-            <th scope="col">Balance After</th>
-            <th scope="col">Related purchase</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for entry in credits_ledger %}
-          <tr>
-            <td>{{ entry.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-            <td>{{ entry.type }}</td>
-            <td>{{ entry.amount }}</td>
-            <td>{{ entry.balance_after }}</td>
-            <td>{{ entry.balance_after }}</td>
-            <td><button>View</button></td>
 
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button" role="tab" aria-controls="listings" aria-selected="true">My listings</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link " id="creditsLedger-tab" data-bs-toggle="tab" data-bs-target="#creditsLedger" type="button" role="tab" aria-controls="creditsLedger" aria-selected="false">Credits ledger</button>
+    </li>
+  </ul>
+  <div class="tab-content" id="myTabContent">
+    <div class="tab-pane fade show active" id="listings" role="tabpanel" aria-labelledby="listings-tab">
+      <div class="container mt-4">
+        <div id="listing-container" class="row g-3"></div>
+      </div>
+    </div>
+    <div class="tab-pane fade" id="creditsLedger" role="tabpanel" aria-labelledby="creditsLedger-tab">
+      <div class="container mt-4">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Description</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Balance After</th>
+              <th scope="col">Related purchase</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in credits_ledger %}
+            <tr>
+              <td>{{ entry.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td>{{ entry.type }}</td>
+              <td>{{ entry.amount }}</td>
+              <td>{{ entry.balance_after }}</td>
+              <td>{{ entry.balance_after }}</td>
+              <td><button>View</button></td>
+
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
+<script>
+  (() => {
+  'use strict'
+
+  // Fetch all the forms we want to apply custom Bootstrap validation styles to
+  const forms = document.querySelectorAll('.needs-validation')
+
+  // Loop over them and prevent submission
+  Array.from(forms).forEach(form => {
+    form.addEventListener('submit', event => {
+      if (!form.checkValidity()) {
+        event.preventDefault()
+        event.stopPropagation()
+        form.classList.add('was-validated')
+        return;
+      }
+      
+      const modalEl = form.closest('.modal');
+      const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+      modal.hide();
+      form.reset();
+      form.classList.remove('was-validated');
+    }, false)
+  })
+})()
+
+document.addEventListener("DOMContentLoaded", function () {
+  const addressModalEl = document.getElementById("addressModal");
+  const addressLine1Input = document.getElementById("addressLine1");
+  const addressLine2Input = document.getElementById("addressLine2");
+  const cityInput = document.getElementById("city");
+  const postalCodeInput = document.getElementById("postalCode");
+  const addressIdInput = document.getElementById("addressId"); // if you added one
+  const modalTitle = document.getElementById("addressModalLabel");
+
+  addressModalEl.addEventListener("show.bs.modal", function (event) {
+    const button = event.relatedTarget; // the button that opened the modal
+
+    // Reset validation state each time the modal opens
+    const form = document.getElementById("addressForm");
+    form.classList.remove("was-validated");
+
+    if (button && button.dataset.addressId) {
+      // Editing existing address
+      modalTitle.textContent = "Edit address";
+
+      addressLine1Input.value = button.dataset.line1 || "";
+      addressLine2Input.value = button.dataset.line2 || "";
+      cityInput.value = button.dataset.city || "";
+      postalCodeInput.value = button.dataset.postalCode || "";
+
+      if (addressIdInput) {
+        addressIdInput.value = button.dataset.addressId;
+      }
+    } else {
+      // Adding a new address: clear the form
+      modalTitle.textContent = "Add address";
+
+      addressLine1Input.value = "";
+      addressLine2Input.value = "";
+      cityInput.value = "";
+      postalCodeInput.value = "";
+
+      if (addressIdInput) {
+        addressIdInput.value = "";
+      }
+    }
+  });
+});
+</script>
 {% endblock %}

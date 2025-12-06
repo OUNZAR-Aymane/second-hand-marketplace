@@ -24,17 +24,19 @@ Array.from(listings).forEach(listing => {
     cardBody.appendChild(title);
 
     const description = document.createElement("p");
-    description.className = "card-text listing-description";
     description.textContent = listing.description;
-    cardBody.appendChild(description);
-
+    description.className = "listing-description";
+    const cardFooter = document.createElement("div");
+    cardFooter.className = "card-footer";
     const viewButton = document.createElement("a");
     viewButton.className = "btn btn-primary";
     viewButton.href = `/listing?id=${listing.id}`;
-    viewButton.textContent = "View Listing";
+    viewButton.textContent = "Details";
 
-    cardBody.appendChild(viewButton);
+    cardFooter.appendChild(description);
+    cardFooter.appendChild(viewButton);
     listingDiv.appendChild(cardBody);
+    listingDiv.appendChild(cardFooter);
     col.appendChild(listingDiv);
     listingsContainer.appendChild(col);
     });
