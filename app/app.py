@@ -37,14 +37,14 @@ app.register_blueprint(api_bp)
 
 @app.errorhandler(404)
 def page_not_found(e):
-    return render_template("templates/errors/404.html"), 404
+    return render_template("errors/404.html"), 404
 
 @app.errorhandler(403)
 def forbidden(e):
-    return render_template("templates/errors/403.html"), 403
+    return render_template("errors/403.html"), 403
 @app.errorhandler(500)
 def server_error(e):
-    return render_template("templates/errors/500.html"), 500
+    return render_template("errors/500.html"), 500
 
 login_manager = LoginManager()
 login_manager.login_view = 'web.login'
@@ -52,7 +52,10 @@ login_manager.init_app(app)
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    user = User.query.get(int(user_id))
+    if user and user.is_deleted:
+        return None
+    return user
 
 if __name__ == '__main__':
     app.run(debug=True)
