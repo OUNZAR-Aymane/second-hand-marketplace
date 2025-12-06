@@ -7,7 +7,7 @@ import requests
 @web_bp.route('/delete_user')
 @login_required
 def delete_user():
-    Users_emails = [user.email for user in User.query.all()]
+    Users_emails = [user.email for user in User.query.filter_by(is_deleted=False).all()]
     Users_emails.remove(current_user.email)
     return render_template('delete_user.html', Users_emails=Users_emails)
 
