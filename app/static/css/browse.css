@@ -1,0 +1,30 @@
+/* Browse layout */
+.results-page {
+  min-height: 70vh;
+}
+
+.sticky-filters {
+  position: sticky;
+  top: 90px;
+  border: 1px solid #e2e8f0;
+}
+
+.filters-form label {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.filters-form input,
+.filters-form select {
+  border-radius: 10px;
+}
+
+#content .card {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+
+@media (max-width: 991.98px) {
+  .sticky-filters {
+    position: static;
+  }
+}

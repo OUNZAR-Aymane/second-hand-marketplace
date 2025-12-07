@@ -1,76 +1,97 @@
 {% extends "base.html" %}
 
 {% block head %}
-<!--<link rel="stylesheet" href="{{ url_for('static', filename='css/browse.css') }}">-->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/listing_card.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/browse.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="row py-4">
-    <div class="col-lg-6 mx-auto">
-        <form method="POST" action="{{ url_for('web.browse_post') }}">
-            <!-- q -->
-            <div class="mb-3">
-                <label class="form-label">Key words:</label>
-                <input type="text" class="form-control" name="q" placeholder="title or description">
-            </div>
+<div class="container py-4">
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="card shadow-sm sticky-filters">
+                <div class="card-body">
+                    <h5 class="card-title">Filters</h5>
+                    <form id="filters-form" class="filters-form">
+                        <div class="mb-3">
+                            <label class="form-label">Keywords</label>
+                            <input type="text" class="form-control" name="q" placeholder="title or description" value="{{ request.args.get('q', '') }}">
+                        </div>
 
-            <!-- category_id -->
-            <div class="mb-3">
-                <label class="form-label">Category ID</label>
-                <input type="number" class="form-control" name="category_id" placeholder="category ID">
-            </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="category">Category</label>
+                            <select id="category" class="form-select" aria-label="Select category" name="category_id">
+                                <option value="">All categories</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if request.args.get('category_id') == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-            <!-- min/max price -->
-            <div class="row g-3">
-                <div class="col">
-                    <label class="form-label">Min price (cents)</label>
-                    <input type="number" class="form-control" name="min_price_cents" placeholder="min">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label">Min price (€)</label>
+                                <input type="number" step="0.01" class="form-control" name="min_price" placeholder="min" value="{{ request.args.get('min_price', '') }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Max price (€)</label>
+                                <input type="number" step="0.01" class="form-control" name="max_price" placeholder="max" value="{{ request.args.get('max_price', '') }}">
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mt-2">
+                            <div class="col-6">
+                                <label class="form-label">Min total (€)</label>
+                                <input type="number" step="0.01" class="form-control" name="min_total" placeholder="min" value="{{ request.args.get('min_total', '') }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Max total (€)</label>
+                                <input type="number" step="0.01" class="form-control" name="max_total" placeholder="max" value="{{ request.args.get('max_total', '') }}">
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Sort by</label>
+                            {% set sort_val = request.args.get('sort', 'price') %}
+                            <select class="form-select" name="sort">
+                                <option value="price" {% if sort_val == 'price' %}selected{% endif %}>Price</option>
+                                <option value="total" {% if sort_val == 'total' %}selected{% endif %}>Total</option>
+                            </select>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Order</label>
+                            {% set order_val = request.args.get('order', 'asc') %}
+                            <select class="form-select" name="order">
+                                <option value="asc" {% if order_val == 'asc' %}selected{% endif %}>Ascendant</option>
+                                <option value="desc" {% if order_val == 'desc' %}selected{% endif %}>Descendant</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">Listings per page</label>
+                            <input type="number" class="form-control" name="page_size" value="{{ request.args.get('page_size', 12) }}" min="1" max="50" placeholder="Items per page">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Apply filters</button>
+                    </form>
                 </div>
-                <div class="col">
-                    <label class="form-label">Max price (cents)</label>
-                    <input type="number" class="form-control" name="max_price_cents" placeholder="max">
-                </div>
+            </div>
+        </aside>
+
+        <section class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h3 class="mb-0" id="results-count">Results</h3>
+                <span class="text-muted d-none" id="no-results">No items match your filters.</span>
+                <span class="text-muted small" id="status-text"></span>
             </div>
 
-            <!-- min/max total -->
-            <div class="row g-3 mt-3">
-                <div class="col">
-                    <label class="form-label">Min total (cents)</label>
-                    <input type="number" class="form-control" name="min_total_cents" placeholder="min">
-                </div>
-                <div class="col">
-                    <label class="form-label">Max total (cents)</label>
-                    <input type="number" class="form-control" name="max_total_cents" placeholder="max">
-                </div>
-            </div>
+            <div id="content" class="row g-3"></div>
 
-            <!-- sort -->
-            <div class="mt-3">
-                <label class="form-label">Sort</label>
-                <select class="form-select" name="sort">
-                    <option value="">--</option>
-                    <option value="price">price</option>
-                    <option value="total">total</option>
-                </select>
-            </div>
-
-            <!-- order -->
-            <div class="mt-3">
-                <label class="form-label">Order</label>
-                <select class="form-select" name="order">
-                    <option value="asc" selected>asc</option>
-                    <option value="desc">desc</option>
-                </select>
-            </div>
-
-            <!-- page_size -->
-            <div class="mb-3" style="margin-top: 12px;">
-                <label class="form-label">Listings per page</label>
-                <input type="number" class="form-control" name="page_size" value="12" min="1"  max="50" placeholder="Items per page">
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="margin-top: 5px;">Apply filters</button>
-        </form>
+            <div id="pagination" class="mt-4 d-flex gap-2 flex-wrap align-items-center"></div>
+        </section>
     </div>
+
 </div>
+<script src="{{ url_for('static', filename='js/browse.js') }}" defer></script>
 {% endblock %}

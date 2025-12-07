@@ -22,4 +22,4 @@ def login_post():
         flash('Please check your login details and try again.')
         return redirect(url_for('web.login')) 
     login_user(user, remember=remember)
-    return redirect(url_for('web.profile'))
+    return redirect(url_for('web.index'))

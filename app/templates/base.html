@@ -10,57 +10,66 @@
     <link rel="stylesheet" href="/static/css/base.css">
     {% block head %}
     {% endblock %}
-
 </head>
 
 <body>
     <section>
-        <h1 id="myTitle">
-            IMT Second-Hand Marketplace
-        </h1>
-
         <div>
-            <nav class="navbar navbar-expand-lg bg-body-tertiary">
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <div class="container-fluid">
-                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                            <li class="nav-item">
-                                <a class="nav-link active" aria-current="page" href="{{ url_for('web.index') }}" class="navbar-item">
-                                    Home
-                                </a>
-                            </li>
+            <nav class="navbar navbar-expand-lg border-bottom border-body main-navbar" data-bs-theme="light">
+                <div class="container-fluid">
+                    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('web.index') }}">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Marketplace logo" width="36" height="32">
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
                             {% if current_user.is_authenticated %}
                             <li class="nav-item">
-                                <a class="nav-link active" aria-current="page" href="{{ url_for('web.profile') }}" class="navbar-item">
+                                <a class="button nav-link" aria-current="page" href="{{ url_for('web.profile') }}">
                                     Profile
                                 </a>
+                            </li>
+                            <li class="nav-item">
+                                <span class="input-group-text">Balance: {{ (current_user.credits_cents / 100) | round(2) }} €</span>
                             </li>
                             {% endif %}
                             {% if not current_user.is_authenticated %}
                             <li class="nav-item">
-                                <a class="nav-link active" aria-current="page" href="{{ url_for('web.login') }}" class="navbar-item">
+                                <a class="login_button nav-link" aria-current="page" href="{{ url_for('web.login') }}">
                                     Login
                                 </a>
                             </li>
                             {% endif %}
                             {% if not current_user.is_authenticated %}
                             <li class="nav-item">
-                                <a class="nav-link active" aria-current="page" href="{{ url_for('web.signup') }}" class="navbar-item">
+                                <a class="nav-link" aria-current="page" href="{{ url_for('web.signup') }}">
                                     Sign Up
                                 </a>
                             </li>
                             {% endif %}
                             {% if current_user.is_authenticated %}
                             <li class="nav-item">
-                                <a class="nav-link active" aria-current="page" href="{{ url_for('web.logout') }}" class="navbar-item">
+                                <a class="btn btn-danger nav-logout-btn" aria-current="page" href="{{ url_for('web.logout') }}">
                                     Logout
                                 </a>
                             </li>
                             {% endif %}
-                            <li>
-                                <a class="btn btn-secondary" href="{{ url_for('web.browse') }}" role="button">Browse</a>
-                            </li>
                         </ul>
+
+                        <div class="d-flex align-items-center flex-wrap gap-2 nav-actions ms-lg-3">
+                            {% if current_user.is_authenticated %}
+                            <a class="btn btn-warning nav-sell-btn" href="{{ url_for('web.create_listing') }}">Sell now</a>
+                            {% else %}
+                            <a class="btn btn-warning nav-sell-btn" href="{{ url_for('web.login') }}">Sell now</a>
+                            {% endif %}
+                        </div>
+
+                        <form class="d-flex nav-search ms-lg-auto" role="search" action="{{ url_for('web.browse') }}" method="get">
+                            <input class="form-control me-2" type="search" name="q" placeholder="Search listings" aria-label="Search" />
+                            <button class="btn btn-outline-primary" type="submit">Search</button>
+                        </form>
                     </div>
                 </div>
             </nav>

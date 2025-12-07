@@ -5,7 +5,7 @@ from flask_login import LoginManager
 from .database.models import BuyerProtectionConfig, User
 from .api.config import api_bp
 from .web.config import web_bp
-from .database.populate_database.populate_database import populate_database
+from werkzeug.security import generate_password_hash
 import os
 
 app = Flask(__name__)
@@ -23,7 +23,7 @@ with app.app_context():
     cfg = BuyerProtectionConfig.query.first()
     #Admin user creation
     if not admin:
-        admin_user = User(email="admin@imt.test", credits_cents=5000, password="adminpass")
+        admin_user = User(email="admin@imt.test", credits_cents=5000, password=generate_password_hash("adminpass"))
         db.session.add(admin_user)
     # Setting up Buyer Protection Config
     if not cfg:
@@ -37,14 +37,14 @@ app.register_blueprint(api_bp)
 
 @app.errorhandler(404)
 def page_not_found(e):
-    return render_template("templates/errors/404.html"), 404
+    return render_template("errors/404.html"), 404
 
 @app.errorhandler(403)
 def forbidden(e):
-    return render_template("templates/errors/403.html"), 403
+    return render_template("errors/403.html"), 403
 @app.errorhandler(500)
 def server_error(e):
-    return render_template("templates/errors/500.html"), 500
+    return render_template("errors/500.html"), 500
 
 login_manager = LoginManager()
 login_manager.login_view = 'web.login'
@@ -52,7 +52,7 @@ login_manager.init_app(app)
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    return User.query.filter_by(id=int(user_id)).first()
 
 if __name__ == '__main__':
     app.run(debug=True)

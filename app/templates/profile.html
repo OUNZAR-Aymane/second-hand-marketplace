@@ -1,17 +1,24 @@
 {% extends "base.html" %}
+{% from "components/listing_card.html" import listing_card %}
 
 {% block head %}
-<link rel="stylesheet" href="/static/css/profile.css">
+<meta name="user-email" content="{{ user.email }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/listing_card.css') }}">
+
 <script>
   window.USER_LISTINGS = {
     listings: {{ listings|tojson|safe }}
   };
-  window.PAGE_URLS = {
-    listing_page: "{{ url_for('web.listing_page') }}"
+  window.USER_ADDRESSES = {
+    addresses: {{ addresses|tojson|safe }}
+  };
+  window.USER_CREDITS = {
+    credits: {{ credits|tojson|safe }}
   };
 </script>
 <script src="/static/js/profile.js" defer></script>
 {% endblock %}
+
 
 {% block content %}
 <div class="container my-4">
@@ -26,40 +33,14 @@
             <strong>Email:</strong> {{ user.email }}
           </p>
 
-          <p class="mb-1">
-            <strong>Current credit balance:</strong> {{ user.credits_cents }} cents
+          <p class="mb-1" id="creditBalance">
+            <strong>Current credit balance:</strong> {{ user.credits_cents / 100 }} € 
           </p>
 
           <div class="mb-1">
             <strong>Addresses:</strong>
-            {% if user.addresses %}
-              <div class="mt-1">
-                {% for address in user.addresses %}
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span>
-                    {{ address.line1 }}
-                    {% if address.line2 %}, {{ address.line2 }}{% endif %},
-                    {{ address.postal_code }}, {{ address.city }}
-                  </span>
-                        <button
-                          type="button"
-                          class="btn btn-link btn-sm p-0 ms-2"
-                          data-bs-toggle="modal"
-                          data-bs-target="#addressModal"
-                          data-address-id="{{ address.id }}"
-                          data-line1="{{ address.line1 }}"
-                          data-line2="{{ address.line2 or '' }}"
-                          data-city="{{ address.city }}"
-                          data-postal-code="{{ address.postal_code }}"
-                        >
-                          Edit
-                        </button>
-                </div>
-                    {% endfor %}
-              </div>
-            {% else %}
-              <span class="text-muted">No address on file yet</span>
-            {% endif %}
+            <div class="mt-1" id="addressList"></div>
+            <span class="text-muted" id="noAddressesText" {% if user.addresses %}style="display: none;"{% endif %}>No address on file yet</span>
           </div>
         </div>
 
@@ -71,7 +52,7 @@
           <div class="modal fade" id="creditsModal" tabindex="-1" aria-labelledby="creditsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
               <div class="modal-content">
-                <form class="needs-validation" novalidate>
+                <form class="needs-validation" id="creditsForm" novalidate>
                   <div class="modal-header">
                     <h1 class="modal-title fs-5" id="creditsModalLabel">Credits top-up</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -88,7 +69,7 @@
                   </div>
                   <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Add credits</button>
+                    <button type="button" class="btn btn-primary" id="postCredits">Add credits</button>
                   </div>
                 </form>
               </div>
@@ -96,7 +77,7 @@
           </div>
 
           <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addressModal">
-            {% if user.addresses %}Change address{% else %}Add address{% endif %}
+            Add address
           </button>
           <div class="modal fade" id="addressModal" tabindex="-1" aria-labelledby="addressModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -136,7 +117,7 @@
                   </div>
                   <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Save address</button>
+                    <button type="button" class="btn btn-primary" id="postAddress">Save address</button>
                   </div>
                 </form>
               </div>
@@ -152,18 +133,89 @@
       <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button" role="tab" aria-controls="listings" aria-selected="true">My listings</button>
     </li>
     <li class="nav-item" role="presentation">
+      <button class="nav-link" id="purchases-tab" data-bs-toggle="tab" data-bs-target="#purchases" type="button" role="tab" aria-controls="purchases" aria-selected="false">Purchases</button>
+    </li>
+    <li class="nav-item" role="presentation">
       <button class="nav-link " id="creditsLedger-tab" data-bs-toggle="tab" data-bs-target="#creditsLedger" type="button" role="tab" aria-controls="creditsLedger" aria-selected="false">Credits ledger</button>
     </li>
   </ul>
   <div class="tab-content" id="myTabContent">
     <div class="tab-pane fade show active" id="listings" role="tabpanel" aria-labelledby="listings-tab">
       <div class="container mt-4">
-        <div id="listing-container" class="row g-3"></div>
+        <div id="listing-container" class="row g-3">
+          {% for listing in listings %}
+            {{ listing_card(listing) }}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade" id="purchases" role="tabpanel" aria-labelledby="purchases-tab">
+      <div class="container mt-4">
+        <h5 class="mb-3">As buyer</h5>
+        {% if purchases_buyer %}
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Listing</th>
+              <th scope="col">Status</th>
+              <th scope="col">Total</th>
+              <th scope="col">Seller</th>
+              <th scope="col">Date</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in purchases_buyer %}
+            <tr>
+              <td>{{ p.title }}</td>
+              <td class="text-capitalize">{{ p.status }}</td>
+              <td>{{ (p.total_cents / 100) | round(2) }} €</td>
+              <td>{{ p.counterparty_email }}</td>
+              <td>{{ p.created_at[:16].replace('T', ' at ') }}</td>
+              <td><a class="btn btn-link btn-sm" href="{{ url_for('web.purchase_page') }}?id={{ p.id }}">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No purchases yet.</p>
+        {% endif %}
+
+        <h5 class="mt-4 mb-3">As seller</h5>
+        {% if purchases_seller %}
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Listing</th>
+              <th scope="col">Status</th>
+              <th scope="col">Payout</th>
+              <th scope="col">Buyer</th>
+              <th scope="col">Date</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in purchases_seller %}
+            <tr>
+              <td>{{ p.title }}</td>
+              <td class="text-capitalize">{{ p.status }}</td>
+              <td>{{ (p.payout_cents / 100) | round(2) }} €</td>
+              <td>{{ p.counterparty_email }}</td>
+              <td>{{ p.created_at[:16].replace('T', ' at ') }}</td>
+              <td><a class="btn btn-link btn-sm" href="{{ url_for('web.purchase_page') }}?id={{ p.id }}">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No sales yet.</p>
+        {% endif %}
       </div>
     </div>
     <div class="tab-pane fade" id="creditsLedger" role="tabpanel" aria-labelledby="creditsLedger-tab">
       <div class="container mt-4">
-        <table class="table">
+        <span class="text-muted" id="noCreditsText" {% if user.credits %}style="display: none;"{% endif %}>No credits on file yet</span>
+        <table id="creditsTable" class="table" {% if not user.credits %}style="display: none;"{% endif %}>
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -173,18 +225,7 @@
               <th scope="col">Related purchase</th>
             </tr>
           </thead>
-          <tbody>
-            {% for entry in credits_ledger %}
-            <tr>
-              <td>{{ entry.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-              <td>{{ entry.type }}</td>
-              <td>{{ entry.amount }}</td>
-              <td>{{ entry.balance_after }}</td>
-              <td>{{ entry.balance_after }}</td>
-              <td><button>View</button></td>
-
-            </tr>
-            {% endfor %}
+          <tbody id="creditsList">
           </tbody>
         </table>
       </div>
@@ -192,73 +233,37 @@
   </div>
 </div>
 <script>
-  (() => {
-  'use strict'
+  document.addEventListener("DOMContentLoaded", function () {
+    const addressModalEl = document.getElementById("addressModal");
+    const addressLine1Input = document.getElementById("addressLine1");
+    const addressLine2Input = document.getElementById("addressLine2");
+    const cityInput = document.getElementById("city");
+    const postalCodeInput = document.getElementById("postalCode");
+    const modalTitle = document.getElementById("addressModalLabel");
+    const addressSubmitButton = document.getElementById("postAddress");
 
-  // Fetch all the forms we want to apply custom Bootstrap validation styles to
-  const forms = document.querySelectorAll('.needs-validation')
+    addressModalEl.addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
 
-  // Loop over them and prevent submission
-  Array.from(forms).forEach(form => {
-    form.addEventListener('submit', event => {
-      if (!form.checkValidity()) {
-        event.preventDefault()
-        event.stopPropagation()
-        form.classList.add('was-validated')
-        return;
+      const form = document.getElementById("addressForm");
+      form.classList.remove("was-validated");
+
+      if (button && button.dataset.addressId) {
+        modalTitle.textContent = "Edit address";
+        addressLine1Input.value = button.dataset.line1 || "";
+        addressLine2Input.value = button.dataset.line2 || "";
+        cityInput.value = button.dataset.city || "";
+        postalCodeInput.value = button.dataset.postalCode || "";
+        addressSubmitButton.dataset.addressId = button.dataset.addressId;
+      } else {
+        modalTitle.textContent = "Add address";
+        addressLine1Input.value = "";
+        addressLine2Input.value = "";
+        cityInput.value = "";
+        postalCodeInput.value = "";
+        addressSubmitButton.dataset.addressId = "";
       }
-      
-      const modalEl = form.closest('.modal');
-      const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-      modal.hide();
-      form.reset();
-      form.classList.remove('was-validated');
-    }, false)
-  })
-})()
-
-document.addEventListener("DOMContentLoaded", function () {
-  const addressModalEl = document.getElementById("addressModal");
-  const addressLine1Input = document.getElementById("addressLine1");
-  const addressLine2Input = document.getElementById("addressLine2");
-  const cityInput = document.getElementById("city");
-  const postalCodeInput = document.getElementById("postalCode");
-  const addressIdInput = document.getElementById("addressId"); // if you added one
-  const modalTitle = document.getElementById("addressModalLabel");
-
-  addressModalEl.addEventListener("show.bs.modal", function (event) {
-    const button = event.relatedTarget; // the button that opened the modal
-
-    // Reset validation state each time the modal opens
-    const form = document.getElementById("addressForm");
-    form.classList.remove("was-validated");
-
-    if (button && button.dataset.addressId) {
-      // Editing existing address
-      modalTitle.textContent = "Edit address";
-
-      addressLine1Input.value = button.dataset.line1 || "";
-      addressLine2Input.value = button.dataset.line2 || "";
-      cityInput.value = button.dataset.city || "";
-      postalCodeInput.value = button.dataset.postalCode || "";
-
-      if (addressIdInput) {
-        addressIdInput.value = button.dataset.addressId;
-      }
-    } else {
-      // Adding a new address: clear the form
-      modalTitle.textContent = "Add address";
-
-      addressLine1Input.value = "";
-      addressLine2Input.value = "";
-      cityInput.value = "";
-      postalCodeInput.value = "";
-
-      if (addressIdInput) {
-        addressIdInput.value = "";
-      }
-    }
+    });
   });
-});
 </script>
 {% endblock %}

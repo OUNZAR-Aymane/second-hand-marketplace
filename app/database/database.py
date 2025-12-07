@@ -21,10 +21,11 @@ def populate_database():
     # ----------------------
     # USERS
     # ----------------------
-    u1 = User(email="admin@imt.test", credits_cents=5000, password=generate_password_hash("adminpass"))
-
-    db.session.add(u1)
-    db.session.flush()  # assigns IDs
+    u1 = User.query.filter_by(email="admin@imt.test").first()
+    if not u1:
+        u1 = User(email="admin@imt.test", credits_cents=5000, password=generate_password_hash("adminpass"))
+        db.session.add(u1)
+        db.session.flush()  # assigns IDs
 
     # ----------------------
     # ADDRESSES

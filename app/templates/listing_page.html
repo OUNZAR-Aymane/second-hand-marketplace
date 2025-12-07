@@ -1,40 +1,108 @@
 {% extends "base.html" %}
 
 {% block head %}
-<link rel="stylesheet" href="/static/css/listing_page.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/listing_page.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1 class="title">{{ listing.title }}</h1>
-    <div class="photos">
-        {% for photo in listing.photos %}
-            <img class="photo" src="{{ photo.url }}" alt="Listing image">
-        {% endfor %}
+<div class="container listing-detail py-4">
+    <div class="row g-4">
+        <div id="photos-gallery" class="col-12 col-lg-6">
+            <div class="thumbnail mb-3">
+                <img id="main-photo" src="" alt="Main Listing Photo">
+            </div>
+            <div class="photos-container">
+                <div class="image-area">
+                    {% for photo in listing.photos %}
+                    <img src="{{ photo.url }}" class="all-photos" alt="Listing Photo {{ loop.index }}">
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div id="listing-details" class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <div>
+                            <h2 class="mb-1">{{ listing.title }}</h2>
+                            <p class="text-muted mb-2">{{ listing.category.name if listing.category else 'Uncategorized' }}</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="price fs-4 fw-bold text-success">{{ (listing.price_cents / 100) | round(2) }} €</div>
+                            <div class="text-secondary small">Shipping {{ (listing.shipping_cents / 100) | round(2) }} €</div>
+                        </div>
+                    </div>
+
+                    <p class="mt-3 mb-3">{{ listing.description }}</p>
+
+                    <dl class="row small mb-3">
+                        <dt class="col-4 text-muted">Status</dt>
+                        <dd class="col-8 text-capitalize">{{ listing.status.value }}</dd>
+                        <dt class="col-4 text-muted">Seller</dt>
+                        <dd class="col-8">{{ listing.seller.email }}</dd>
+                        <dt class="col-4 text-muted">Created</dt>
+                        <dd class="col-8">{{ listing.created_at[:16].replace('T', ' at ') }}</dd>
+                    </dl>
+
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        {% if user and not is_seller and listing.status.value == 'active' %}
+                        <button class="btn btn-primary purchase-button" data-id="{{ listing.id }}" data-address="{{ default_address_id or '' }}" data-email="{{ user.email }}">Purchase</button>
+                        {% elif not user %}
+                        <a class="btn btn-primary" href="{{ url_for('web.login') }}">Login to purchase</a>
+                        {% endif %}
+
+                        {% if is_seller %}
+                        <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#editListingPanel" aria-expanded="false" aria-controls="editListingPanel">Edit listing</button>
+                        <button class="btn btn-outline-danger delete-button" data-id="{{ listing.id }}" data-email="{{ user.email }}">Delete</button>
+                        {% endif %}
+                    </div>
+
+                    {% if is_seller %}
+                    <div class="collapse mt-3" id="editListingPanel">
+                        <div class="card card-body border-0 p-0">
+                            <form id="edit-listing-form" class="row g-3">
+                                <div class="col-12">
+                                    <label for="listing-title" class="form-label">Title</label>
+                                    <input type="text" class="form-control" id="listing-title" value="{{ listing.title }}" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="listing-description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="listing-description" rows="3" required>{{ listing.description }}</textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="listing-price" class="form-label">Price (€)</label>
+                                    <input type="number" step="0.01" min="0" class="form-control" id="listing-price" value="{{ (listing.price_cents / 100) | round(2) }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="listing-shipping" class="form-label">Shipping (€)</label>
+                                    <input type="number" step="0.01" min="0" class="form-control" id="listing-shipping" value="{{ (listing.shipping_cents / 100) | round(2) }}" required>
+                                </div>
+                                <input type="hidden" id="listing-category" value="{{ listing.category_id }}">
+                                <div class="col-12 d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">Save changes</button>
+                                    <button type="button" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#editListingPanel">Cancel</button>
+                                </div>
+                                <div id="edit-message" class="text-muted small"></div>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="info">
-        <p><strong>Category:</strong> {{ listing.category.name }}</p>
-        <p><strong>Description:</strong> {{ listing.description }}</p>
-
-        <p class="price">
-            <strong>Price:</strong>{{ (listing.price_cents / 100) | round(2) }} €
-        </p>
-
-        <p class="shipping">
-            <strong></strong>Shipping:</strong> {{ (listing.shipping_cents / 100) | round(2) }} €
-        </p>
-
-        <p><strong>Status:</strong> {{ listing.status.value }}</p>
-        <p><strong>Seller email:</strong> {{ listing.seller.email }}</p>
-        <p> <strong>Created on:</strong> {{ listing.created_at[:16].replace('T', ' at ') }}</p>
-    </div>
-    {% if listing.seller.email != user.email %}
-        <button class="purchase-button" data-id="{{ listing.id }}" data-address="{{ user.addresses[0].id if user and user.addresses else '' }}" data-email="{{ user.email }}">Purchase</button>
-    {% endif %}
-    {% if listing.seller.email == user.email and listing.status.value == 'active' %}
-        <button class="delete-button" data-id="{{ listing.id }}" data-email="{{ user.email }}">Delete</button>
-    {% endif %}
 </div>
 
-<script src="/static/js/listing_page.js"></script>
+<script>
+    window.LISTING_CONTEXT = {
+        id: {{ listing.id }},
+        categoryId: {{ listing.category_id }},
+        photos: {{ listing_photos|tojson|safe }},
+        status: "{{ listing.status.value }}",
+        currentUserEmail: "{{ user.email if user else '' }}",
+        defaultAddressId: "{{ default_address_id or '' }}"
+    };
+</script>
+<script src="{{ url_for('static', filename='js/listing_page.js') }}"></script>
 {% endblock %}

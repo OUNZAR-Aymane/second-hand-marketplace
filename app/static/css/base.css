@@ -1,3 +1,95 @@
+/* import a clean geometric font for the navbar and body */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap');
+
+body {
+    font-family: 'Manrope', 'Segoe UI', sans-serif;
+    background-color: #f7f8fb;
+    color: #1f2933;
+}
+
+.main-navbar {
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+}
+
+.main-navbar .navbar-collapse {
+    align-items: center;
+}
+
+.main-navbar .nav-link {
+    font-weight: 600;
+    color: #27303a;
+}
+
+.main-navbar .nav-link:hover {
+    color: #0d6efd;
+}
+
+.main-navbar .login_button {
+    background-color: #0d6efd;
+    color: #ffffff;
+    border-radius: 10px;
+}
+
+.main-navbar .login_button:hover {
+    background-color: #0f50b0;
+    color: #ffffff;
+}
+.nav-logout-btn {
+    font-weight: 700;
+}
+
+.nav-search .form-control {
+    min-width: 220px;
+    border-radius: 10px;
+    border-color: #d0d7e2;
+}
+
+.nav-search .form-control:focus {
+    box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.2);
+    border-color: #0d6efd;
+}
+
+.nav-search .btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.nav-actions {
+    min-width: 220px;
+}
+
+.nav-sell-btn {
+    font-weight: 700;
+    border-radius: 999px;
+    padding-inline: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.balance-box .input-group-text {
+    background: #f1f5f9;
+    font-weight: 600;
+}
+
+.balance-box .form-control {
+    min-width: 110px;
+}
+
+@media (max-width: 991.98px) {
+    .nav-search {
+        width: 100%;
+        margin-top: 12px;
+    }
+
+    .nav-search .form-control {
+        min-width: 0;
+    }
+}
+
 #myTitle {
     border: 4px solid black;
     text-align: center;
@@ -51,4 +143,10 @@ footer {
 .listing-caption {
     font-weight: bold;
     font-size: 18px;
+}
+
+.navbar-brand img {
+  max-height: 40px;      /* tweak 32–48px until it looks right */
+  height: auto;
+  width: auto;           /* keep aspect ratio */
 }

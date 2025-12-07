@@ -1,0 +1,30 @@
+{# templates/components/listing_card.html #}
+{% macro listing_card(listing, show_badge=False, user=None) %}
+    {% set seller_email = (listing.seller.email if listing.seller is defined else listing.seller_email) %}
+    {% set thumb_candidate = listing.photos|selectattr('is_thumbnail')|first %}
+    {% set thumbnail = thumb_candidate if thumb_candidate else (listing.photos[0] if listing.photos and listing.photos|length > 0 else None) %}
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
+        <div class="card listing-card flex-fill">
+            <img src="{{ thumbnail.url if thumbnail.url is defined else thumbnail['url'] }}" class="card-img-top" alt="Listing thumbnail">
+            <div class="card-body">
+                <h5 class="card-title d-flex align-items-start gap-2">
+                    <span>{{ listing.title }}</span>
+                    {% if show_badge and user and seller_email == user.email %}
+                        <span class="badge text-bg-info">Your listing</span>
+                    {% endif %}
+                </h5>
+                <p class="listing-description">{{ listing.description }}</p>
+                <p class="card-text mb-0"><strong>Price:</strong> {{ (listing.price_cents / 100) | round(2) }} €</p>
+                {% if listing.shipping_cents is defined %}
+                <p class="text-muted small mb-0">Shipping: {{ (listing.shipping_cents / 100) | round(2) }} €</p>
+                {% endif %}
+                {% if listing.total_cents is defined %}
+                <p class="fw-semibold text-success mb-0">Total: {{ (listing.total_cents / 100) | round(2) }} €</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('web.listing_page', id=listing.id) }}" class="btn btn-primary w-100">View Details</a>
+            </div>
+        </div>
+    </div>
+{% endmacro %}

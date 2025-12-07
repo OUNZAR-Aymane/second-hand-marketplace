@@ -37,7 +37,6 @@ def create_purchase():
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if listing.status != ListingStatus.ACTIVE:
         return jsonify({'error': 'Bad request: listing not active'}), 400
-    seller = listing.seller
     item_price_cents = listing.price_cents
     shipping_cents = listing.shipping_cents
     buyer_protection_config = BuyerProtectionConfig.query.first()
@@ -46,20 +45,23 @@ def create_purchase():
     percent_part = round_half_up(item_price_cents * r / 100)
     insurance_part_cents = int(percent_part) + b
     total_cents = item_price_cents + shipping_cents + insurance_part_cents
+    if user.credits_cents < total_cents:
+        return jsonify({'error': 'Bad request: insufficient credits'}), 400
+    seller = listing.seller
     address_id = data.get('address_id')
     address = Address.query.filter_by(id=address_id).first()
     if not address:
         return jsonify({'error': 'Not found'}), 404
     status = PurchaseStatus.PAID
     new_purchase = Purchase(
-        listing_id=listing.id,
-        buyer_id=user.id,
-        seller_id=seller.id,
+        listing=listing,
+        buyer=user,
+        seller=seller,
         item_price_cents=item_price_cents,
         shipping_cents=shipping_cents,
         insurance_part_cents=insurance_part_cents,
         total_cents=total_cents,
-        address_id=address.id,
+        address=address,
         status=status,
         created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     )
@@ -68,15 +70,15 @@ def create_purchase():
     seller.credits_cents += item_price_cents + shipping_cents
     puchase_txn = CreditTxn(
         type=CreditTxnType.PURCHASE,
-        user_id=user.id,
+        user=user,
         amount_cents=-total_cents,
         balance_after_cents=user.credits_cents,
-        related_purchase_id=new_purchase.id,
+        purchase=new_purchase,
         created_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     )
     sale_payout_txn = CreditTxn(
         type=CreditTxnType.SALE_PAYOUT,
-        user_id=seller.id,
+        user=seller,
         amount_cents=item_price_cents + shipping_cents,
         balance_after_cents=seller.credits_cents,
         related_purchase_id=new_purchase.id,

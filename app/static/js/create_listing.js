@@ -205,6 +205,7 @@ createListingButton.addEventListener("click", function(event){
     }).then(response => {
         if (response.ok) {
             alert('Listing created successfully!');
+            window.location.href = '/profile';
         } else {
             alert('Error creating listing.');
         }

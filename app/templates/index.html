@@ -1,28 +1,41 @@
 {% extends "base.html" %}
+{% from "components/listing_card.html" import listing_card %}
 
 {% block head %}
 <link rel="stylesheet" href="/static/css/index.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/listing_card.css') }}">
 {% endblock %}
 
 {% block content %}
-
-<section id="selling-section">
-  
-  <!-- Left content card -->
-  <div class="card">
-    <h3>Start selling now!</h3>
-    <div id="sell-container">
-      <a href="{{ url_for('web.create_listing') }}" class="sell-button">
-        Create a listing
-      </a>
+<section class="hero-sell container-fluid">
+  <div class="hero-inner">
+    <div class="hero-copy text-center">
+      <p class="hero-kicker">Ready to declutter?</p>
+      <h1>Now is the time to sell</h1>
+      <p class="hero-sub">Turn your unused items into cash in just a few clicks.</p>
+      <a class="btn btn-lg btn-warning hero-cta" href="{{ url_for('web.create_listing') if current_user.is_authenticated else url_for('web.login') }}">Post a listing</a>
     </div>
   </div>
-
 </section>
 
+<section class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+    <h5 class="mb-0">Categories</h5>
+    <small class="text-muted">Scroll to see every category</small>
+  </div>
+  <div class="category-rail" role="list">
+    <a class="category-chip active" role="listitem" href="/">All</a>
+    {% for category in categories %}
+    <a class="category-chip" role="listitem" href="{{ url_for('web.browse') }}?category_id={{ category.id }}">{{ category.name }}</a>
+    {% endfor %}
+  </div>
+</section>
 
-<!-- Adding the listings section ---->
-<div id="content"></div>
-<script src="/static/js/index.js"></script>
-
+<div class="container mt-4">
+  <div id="listing-container" class="row g-3">
+    {% for listing in listings %}
+      {{ listing_card(listing, show_badge=True, user=user) }}
+    {% endfor %}
+  </div>
+</div>
 {% endblock %}
