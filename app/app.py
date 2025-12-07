@@ -52,7 +52,10 @@ login_manager.init_app(app)
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.filter_by(id=int(user_id)).first()
+    user = User.query.filter_by(id=int(user_id)).first()
+    if user and user.is_deleted:
+        return None
+    return user
 
 if __name__ == '__main__':
     app.run(debug=True)

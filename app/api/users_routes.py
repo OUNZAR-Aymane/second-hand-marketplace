@@ -39,14 +39,19 @@ def delete_user(email):
     user = User.query.filter_by(email=email).first()
     if not user:
         return jsonify({'error': 'Not found'}), 404
-    db.session.delete(user)
+    # Hide all active listings
     listings = Listing.query.filter_by(seller_id=user.id, status=ListingStatus.ACTIVE).all()
-    for listing in listings :
+    for listing in listings:
         listing.status = ListingStatus.DELETED
         db.session.add(listing)
+
+    # Logically delete user
+    user.is_deleted = True
+    db.session.add(user)
     try:
         db.session.commit()
     except Exception as e:
+        print("DELETE USER ERROR:", e)
         db.session.rollback()
         return jsonify({'error': 'Server error', 'detail': str(e)}), 500
     return Response(status=204)

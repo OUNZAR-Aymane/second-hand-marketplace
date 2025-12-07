@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block head %}
+{% endblock %}
+
+{% block content %}
+<div class="row py-4">
+    <div class="col-lg-6 mx-auto">
+        <form method="POST" action="{{ url_for('web.delete_user_post') }}">
+
+            <!--category parent name-->
+            <div class="mb-3">
+                <select class="form-select" aria-label="Select category" name="email_to_delete">
+                    {% for email in Users_emails %}
+                        <option value="{{ email }}">{{ email }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 5px;">Delete User</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

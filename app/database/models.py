@@ -21,6 +21,7 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(254), unique=True, nullable=False)  # RFC 5321 imposes a practical limit of 254 characters for an email address.
     credits_cents = db.Column(db.Integer, nullable= False)
     password = db.Column(db.String(200), nullable=False)
+    is_deleted = db.Column(db.Boolean, default=False)
 
     # One-to-many: a user has many addresses
     addresses = db.relationship(
