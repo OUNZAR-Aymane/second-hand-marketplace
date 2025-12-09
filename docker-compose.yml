@@ -1,0 +1,18 @@
+services:
+  dev:
+    build: .
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+
+  app:
+    build: .
+    command: python -m app.app
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    ports:
+      - "5000:5000"
+
