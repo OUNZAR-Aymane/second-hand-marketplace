@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}403 Forbidden{% endblock %}
+{% block head %}
+<title>500 – Server Error | IMT Marketplace</title>
+{% endblock %}
 
 {% block content %}
-
-<div class="container mt-5">
-  <div class="alert alert-warning">
-    <h4 class="alert-heading">Forbidden</h4>
-    <p>You don't have permission to view this page.</p>
-    <hr>
-    <a href="{{ url_for('web.index') }}" class="btn btn-primary">Back to home</a>
+<div class="container my-5">
+  <div class="alert alert-danger border-2 shadow-sm" role="alert">
+    <h4 class="alert-heading">Something went wrong (500)</h4>
+    <p class="mb-2">An unexpected error occurred on our side.</p>
+    <p class="mb-3 text-muted">Please try again in a moment. If the issue persists, you can return to the homepage.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('web.index') }}" class="btn btn-primary">Back to home</a>
+      <a href="{{ request.referrer or url_for('web.index') }}" class="btn btn-outline-secondary">Go back</a>
+    </div>
   </div>
 </div>
-
 {% endblock %}

@@ -1,16 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}403 Forbidden{% endblock %}
+{% block head %}
+<title>403 – Forbidden | IMT Marketplace</title>
+{% endblock %}
 
 {% block content %}
-
-<div class="container mt-5">
-  <div class="alert alert-warning">
-    <h4 class="alert-heading">Forbidden</h4>
-    <p>You don't have permission to view this page.</p>
-    <hr>
-    <a href="{{ url_for('web.index') }}" class="btn btn-primary">Back to home</a>
+<div class="container my-5">
+  <div class="alert alert-warning border-2 shadow-sm" role="alert">
+    <h4 class="alert-heading">Access denied (403)</h4>
+    <p class="mb-2">You do not have permission to view this page.</p>
+    <p class="mb-3 text-muted">If you believe this is a mistake, try signing in with the right account or head back home.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('web.index') }}" class="btn btn-primary">Back to home</a>
+      {% if not current_user.is_authenticated %}
+      <a href="{{ url_for('web.login') }}" class="btn btn-outline-secondary">Log in</a>
+      {% endif %}
+    </div>
   </div>
 </div>
-
 {% endblock %}

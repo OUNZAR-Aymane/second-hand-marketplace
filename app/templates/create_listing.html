@@ -44,12 +44,12 @@
                 <textarea class="form-control" id="description" rows="3" placeholder="Enter a description for your listing" required></textarea>
             </div>
             <div class="mb-3">
-                <label for="price" class="form-label">Price (in cents)</label>
-                <input type="number" class="form-control" id="price" placeholder="Enter the price" required>
+                <label for="price" class="form-label">Price (€)</label>
+                <input type="number" class="form-control" id="price" placeholder="Enter the price" min="0" required>
             </div>
             <div class="mb-3">
-                <label for="shipping_price" class="form-label">Shipping Price (in cents)</label>
-                <input type="number" class="form-control" id="shipping_price" placeholder="Enter the shipping price" required>
+                <label for="shipping_price" class="form-label">Shipping Price (€)</label>
+                <input type="number" class="form-control" id="shipping_price" placeholder="Enter the shipping price" min="0" required>
             </div>
             <button id="create_listing" type="submit" class="btn btn-primary">Create Listing</button>
         </form>

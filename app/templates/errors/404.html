@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}403 Forbidden{% endblock %}
+{% block head %}
+<title>404 – Page Not Found | IMT Marketplace</title>
+{% endblock %}
 
 {% block content %}
-
-<div class="container mt-5">
-  <div class="alert alert-warning">
-    <h4 class="alert-heading">Forbidden</h4>
-    <p>You don't have permission to view this page.</p>
-    <hr>
-    <a href="{{ url_for('web.index') }}" class="btn btn-primary">Back to home</a>
+<div class="container my-5">
+  <div class="alert alert-info border-2 shadow-sm" role="alert">
+    <h4 class="alert-heading">Page not found (404)</h4>
+    <p class="mb-2">The page you are looking for could not be found.</p>
+    <p class="mb-3 text-muted">It might have been moved or removed. Try returning home or browsing listings.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('web.index') }}" class="btn btn-primary">Back to home</a>
+      <a href="{{ url_for('web.browse') }}" class="btn btn-outline-secondary">Browse listings</a>
+    </div>
   </div>
 </div>
-
 {% endblock %}

@@ -160,3 +160,68 @@ def get_listings_by_user(user_id):
         dict['thumbnail_url'] = thumbnail
         listings_data.append(dict)
     return jsonify(listings_data)
+
+
+@api_bp.route("/listings/favourites", methods=["GET"])
+def get_favourite_listings():
+    user_email = request.headers.get('X-User-Email')
+    if not user_email:
+        return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+    user = User.query.filter_by(email=user_email).first()
+    if not user:
+        return jsonify({'error': 'Unauthorized: invalid X-User-Email'}), 401
+    listings = user.favourite_listings
+    listings_data = []
+    for listing in listings:
+        dict = listing.to_dict()
+        thumbnail = next((p.url for p in listing.photos if p.is_thumbnail), None)
+        dict['thumbnail_url'] = thumbnail
+        listings_data.append(dict)
+    return jsonify(listings_data)
+
+@api_bp.route("/listings/favourites/<int:listing_id>", methods=["POST"])
+def add_favourite_listing(listing_id):
+    user_email = request.headers.get('X-User-Email')
+    if not user_email:
+        return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+    user = User.query.filter_by(email=user_email).first()
+    if not user:
+        return jsonify({'error': 'Unauthorized: invalid X-User-Email'}), 401
+    ListingToAdd = Listing.query.filter_by(id=listing_id).first()
+    if not ListingToAdd:
+        return jsonify({'error': 'Not found'}), 404
+    if ListingToAdd.seller.email == user_email:
+        return jsonify({'error': 'Forbidden: cannot favourite your own listing'}), 403
+    if ListingToAdd in user.favourite_listings:
+        return jsonify({'error': 'Conflict: already favourited'}), 409
+    user.favourite_listings.append(ListingToAdd) 
+    db.session.add(user)
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': 'Server error', 'detail': str(e)}), 500
+    return Response(status=204)
+
+
+@api_bp.route("/listings/favourites/<int:listing_id>", methods=["DELETE"])
+def delete_favourite_listing(listing_id):
+    user_email = request.headers.get('X-User-Email')
+    if not user_email:
+        return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+    user = User.query.filter_by(email=user_email).first()
+    if not user:
+        return jsonify({'error': 'Unauthorized: invalid X-User-Email'}), 401
+    ListingToRemove = Listing.query.filter_by(id=listing_id).first()
+    if not ListingToRemove:
+        return jsonify({'error': 'Not found'}), 404
+    if ListingToRemove not in user.favourite_listings:
+        return jsonify({'error': 'Not found'}), 404
+    user.favourite_listings.remove(ListingToRemove)  
+    db.session.add(user)
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': 'Server error', 'detail': str(e)}), 500
+    return Response(status=204)

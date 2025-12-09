@@ -7,12 +7,25 @@ from flask_login import UserMixin
 from sqlalchemy import Enum
 from datetime import timezone, datetime
 
+
+def round_half_up(x):
+    if x%1<0.5:
+        return int(x)
+    return int(x) + 1
+
+
 def normalize_email_value(email: str) -> str:
     try:
         return validate_email(email, check_deliverability=False).email
     except (EmailSyntaxError, EmailNotValidError):
         # allow special-use or reserved domains (like .test, .localhost) for development
         return email
+
+favourite_listings = db.Table(
+    "favourite_listings",
+    db.Column("user_id", db.Integer, db.ForeignKey("users.id")),
+    db.Column("listing_id", db.Integer, db.ForeignKey("listings.id")),
+)
 
 
 class User(UserMixin, db.Model):
@@ -22,6 +35,11 @@ class User(UserMixin, db.Model):
     credits_cents = db.Column(db.Integer, nullable= False)
     password = db.Column(db.String(200), nullable=False)
     is_deleted = db.Column(db.Boolean, default=False)
+    favourite_listings = db.relationship(
+        "Listing",
+        secondary=favourite_listings,
+        backref="favoured_by_users"
+    )
 
     # One-to-many: a user has many addresses
     addresses = db.relationship(
@@ -227,6 +245,7 @@ class Listing(db.Model):
         db.Text(),
         nullable=False,
         default=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    
     """
     # créer l'héritage pour ListingWithTotals
     type = db.Column(db.String(50))
@@ -249,35 +268,27 @@ class Listing(db.Model):
             'created_at': self.created_at
         }
     
+    def calculate_insurance_part_cents(self):
+        buyer_protection_config = BuyerProtectionConfig.query.first()
+        b = buyer_protection_config.bias_cents
+        r = buyer_protection_config.ratio_percent
+        percent_part = round_half_up(self.price_cents * r / 100)
+        insurance_part_cents = int(percent_part) + b
+        return insurance_part_cents
 
-"""
-class ListingWithTotals(Listing):
-    __tablename__ = 'listings_with_totals'
-    id = db.Column(db.Integer, db.ForeignKey('listings.id'), primary_key=True)
-    insurance_part_cents = db.Column(
-        db.Integer,
-        db.CheckConstraint('insurance_part_cents >= 0', name='check_insurance_non_negative'),
-        nullable=False)
-    total_cents = db.Column(
-        db.Integer,
-        db.CheckConstraint('total_cents >= 0', name='check_total_non_negative'),
-        nullable=False)
+    def calculate_total_cents(self, protection_cents):
+        total_cents = self.price_cents + self.shipping_cents + protection_cents
+        return total_cents
 
-    __mapper_args__ = {
-        "polymorphic_identity": "listing_with_totals",
-    }
-"""
-"""
-class UploadedPhotos(db.Model):
-    __tablename__ = 'uploaded_photos'
-    url = db.Column(
-        db.Text(),
-        db.CheckConstraint("url LIKE 'http://%' OR url LIKE 'https://%'", name="check_url_format"),
-        primary_key=True)
-    mime_type = db.Column(
-        db.Text,
-        db.CheckConstraint("mime_type LIKE 'image/%' ", name="check_mime_type"))
-    """
+    def to_dict_with_totals(self):
+        data = self.to_dict()
+        protection_cents = self.calculate_insurance_part_cents()
+        total_cents = self.calculate_total_cents(protection_cents)
+        data['total_cents'] = total_cents
+        data['protection_cents'] = protection_cents
+        return data
+    
+
 class BuyerProtectionConfig(db.Model):
     __tablename__ = 'buyer_protection_config'
     id = db.Column(db.Integer, primary_key=True)

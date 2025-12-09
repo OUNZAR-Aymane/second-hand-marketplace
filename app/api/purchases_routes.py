@@ -2,7 +2,7 @@ from flask import jsonify, request, Response
 from ..database.models import User, Purchase, Listing, ListingStatus, BuyerProtectionConfig, Address, PurchaseStatus, CreditTxn, CreditTxnType
 from ..database.database import db
 from datetime import timezone, datetime
-from .config import api_bp, ADMIN_EMAIL, round_half_up
+from .config import api_bp, ADMIN_EMAIL
 
 @api_bp.route('/purchases', methods=['GET'])
 def get_purchases():
@@ -39,12 +39,8 @@ def create_purchase():
         return jsonify({'error': 'Bad request: listing not active'}), 400
     item_price_cents = listing.price_cents
     shipping_cents = listing.shipping_cents
-    buyer_protection_config = BuyerProtectionConfig.query.first()
-    b = buyer_protection_config.bias_cents
-    r = buyer_protection_config.ratio_percent
-    percent_part = round_half_up(item_price_cents * r / 100)
-    insurance_part_cents = int(percent_part) + b
-    total_cents = item_price_cents + shipping_cents + insurance_part_cents
+    insurance_part_cents = listing.calculate_insurance_part_cents()
+    total_cents = listing.calculate_total_cents(insurance_part_cents)
     if user.credits_cents < total_cents:
         return jsonify({'error': 'Bad request: insufficient credits'}), 400
     seller = listing.seller

@@ -1,5 +1,7 @@
 const listings = window.USER_LISTINGS.listings;
 const listingsContainer = document.getElementById("listing-container");
+const userEmail = document.querySelector('meta[name="user-email"]').content;
+
 
 // Function to update the address list dynamically
 function updateAddressList(addresses) {
@@ -74,7 +76,6 @@ function updateCreditsList(credits) {
 async function deleteAddress(addressId) {
     if (!confirm('Are you sure you want to delete this address?')) return;
     
-    const userEmail = document.querySelector('meta[name="user-email"]').content;
     const response = await fetch('/api/addresses/' + addressId, {
         method: 'DELETE',
         headers: {
@@ -120,7 +121,6 @@ addressButton.addEventListener("click", function () {
 
     const creditsForm = document.getElementById('creditsForm');
     const addressForm = document.getElementById('addressForm');
-    const userEmail = document.querySelector('meta[name="user-email"]').content;
 
     const forms = document.querySelectorAll('.needs-validation')
 
@@ -144,7 +144,7 @@ addressButton.addEventListener("click", function () {
                         'X-User-Email': userEmail
                     },
                     body: JSON.stringify({
-                        amount_cents: parseInt(document.getElementById('creditAmount').value, 10)
+                        amount_cents: Math.round(parseFloat(document.getElementById('creditAmount').value || "0") * 100)
                     })
                 });
 
@@ -225,3 +225,27 @@ addressButton.addEventListener("click", function () {
         }, false)
     })
 })();
+
+// Favourite listing toggles in profile page
+const favouriteListingsContainer = document.getElementById("favourite-listing-container");
+const favToggles = document.querySelectorAll('.favourite-toggle');
+
+favToggles.forEach(toggle => {
+    const listingId = toggle.getAttribute('data-id');
+    toggle.addEventListener('click', async function() {
+        if (toggle.classList.contains('delete-favourite')) {
+            response = await fetch(`/api/listings/favourites/${listingId}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-User-Email': userEmail
+                },
+            })
+            if (response.ok) {
+                favouriteListingsContainer.removeChild(toggle.closest('.col-12'));
+            } else {
+                alert('Failed to remove from favourites');
+            }
+        }
+    }
+    );
+});

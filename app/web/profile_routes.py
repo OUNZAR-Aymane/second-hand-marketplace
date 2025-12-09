@@ -8,7 +8,7 @@ from flask import redirect, render_template, url_for
 def profile():
     if current_user.is_authenticated:
         active_listings = [listing for listing in current_user.listings if listing.status == ListingStatus.ACTIVE]
-        listings_data = [listing.to_dict() for listing in active_listings]
+        listings_data = [listing.to_dict_with_totals() for listing in sorted(active_listings, key=lambda l: l.created_at, reverse=True)]
 
         addresses = current_user.addresses
         addresses_data = [address.to_dict() for address in addresses]
@@ -39,6 +39,8 @@ def profile():
             for p in sorted(current_user.purchases_as_seller, key=lambda p: p.created_at, reverse=True)
         ]
 
+        favourite_listings = current_user.favourite_listings
+
         return render_template(
             'profile.html',
             user=current_user,
@@ -47,6 +49,7 @@ def profile():
             credits=credits_data,
             purchases_buyer=buyer_purchases,
             purchases_seller=seller_sales,
+            favourite_listings=favourite_listings
         )
     else:
         return redirect(url_for('web.login'))

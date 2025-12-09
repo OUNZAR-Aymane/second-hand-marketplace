@@ -23,6 +23,11 @@
   text-overflow: ellipsis;
 }
 
+.listing-card .card-footer{
+  display: flex; 
+  flex-direction: row; 
+  gap: 2rem;
+}
 
 
 
