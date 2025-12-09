@@ -23,9 +23,6 @@ def listing_page():
     ]
 
     user_obj = current_user if current_user.is_authenticated else None
-    default_address_id = None
-    if user_obj and user_obj.addresses:
-        default_address_id = user_obj.addresses[0].id
 
     is_seller = user_obj and listing.seller_id == user_obj.id
 
@@ -34,6 +31,5 @@ def listing_page():
         listing=listing,
         listing_photos=listing_photos,
         user=user_obj,
-        default_address_id=default_address_id,
         is_seller=is_seller,
     )

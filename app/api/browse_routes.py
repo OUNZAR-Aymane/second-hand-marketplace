@@ -1,6 +1,6 @@
 from flask import jsonify, request
 from sqlalchemy import asc, desc
-from ..database.models import BuyerProtectionConfig, Listing, ListingStatus
+from ..database.models import BuyerProtectionConfig, Listing, ListingStatus, Category
 from .config import api_bp, round_half_up
 
 @api_bp.route('/browse/listings', methods=['GET'])
@@ -19,7 +19,9 @@ def browse_listings():
     if q:
         listings_query = listings_query.filter(Listing.title.like(f'%{q}%') | Listing.description.like(f'%{q}%'))
     if category_id:
-        listings_query = listings_query.filter_by(category_id=category_id)
+        category = Category.query.get(category_id)
+        child_ids = get_descendents_ids(category)
+        listings_query = listings_query.filter(Listing.category_id.in_(child_ids))
     if min_price_cents:
         listings_query = listings_query.filter(Listing.price_cents >= int(min_price_cents))
     if max_price_cents:
@@ -61,3 +63,11 @@ def browse_listings():
         listing_dict['total_cents'] = total_cents
         listings_dicts.append(listing_dict)
     return jsonify({'items': listings_dicts, 'total_items': total_items, 'page': page, 'page_size': page_size}), 200
+
+def get_descendents_ids(category):
+    ids = [category.id]
+    children = Category.query.filter_by(parent_id=category.id).all()
+    if children:
+        for child in children:
+            ids.extend(get_descendents_ids(child))
+    return ids

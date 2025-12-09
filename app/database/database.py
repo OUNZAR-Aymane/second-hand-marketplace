@@ -45,11 +45,13 @@ def populate_database():
     # CATEGORIES
     # ----------------------
     cat_shoes = Category(name="Shoes", parent_id=None)
+    db.session.add(cat_shoes)
+    db.session.flush()
     cat_boots = Category(name="Boots", parent_id=cat_shoes.id)
     cat_sneakers = Category(name="Sneakers", parent_id=cat_shoes.id)
     cat_tops = Category(name="Tops", parent_id=None)
 
-    db.session.add_all([cat_shoes, cat_boots, cat_sneakers, cat_tops])
+    db.session.add_all([cat_boots, cat_sneakers, cat_tops])
     db.session.flush()
 
     # ----------------------

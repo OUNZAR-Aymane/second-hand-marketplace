@@ -31,9 +31,6 @@
                                     Profile
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <span class="input-group-text">Balance: {{ (current_user.credits_cents / 100) | round(2) }} €</span>
-                            </li>
                             {% endif %}
                             {% if not current_user.is_authenticated %}
                             <li class="nav-item">
