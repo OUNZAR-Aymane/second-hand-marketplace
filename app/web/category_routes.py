@@ -17,4 +17,16 @@ def category_post():
     if response.status_code != 201:
         return "Error creating category", response.status_code
     return "category created succesfully", 201
-    
+
+@web_bp.route('/delete_category')
+def delete_category():
+    categories = requests.get(f"{BASE_URL}/api/categories", headers={"X-User-Email": current_user.email}).json()
+    return render_template('delete_category.html', categories=categories)
+
+@web_bp.route('/delete_category', methods=['POST'])
+def category_delete():
+    category_id = request.form.get('category_id')
+    response = requests.delete(f"{BASE_URL}/api/categories/{category_id}", headers={"X-User-Email": current_user.email})
+    if response.status_code != 204:
+        return "Error deleting category", response.status_code
+    return "category deleted successfully"

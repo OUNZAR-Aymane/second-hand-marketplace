@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script src="{{ url_for('static', filename='js/create_category.js') }}" defer></script>
+<div class="row py-4">
+    <div class="col-lg-6 mx-auto">
+        <form method="POST" action="{{ url_for('web.category_delete') }}">
+
+        
+            <div class="mb-3">
+                <select class="form-select" aria-label="Select category" name="category_id">
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 5px;">Delete Category</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
