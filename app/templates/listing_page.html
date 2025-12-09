@@ -108,31 +108,6 @@
             </div>
         </div>
     </div>
-<<<<<<< HEAD
-=======
-    <div class="info">
-        <p><strong>Category:</strong> {{ listing.category.name }}</p>
-        <p><strong>Description:</strong> {{ listing.description }}</p>
-
-        <p class="price">
-            <strong>Price:</strong>{{ (listing.price_cents / 100) | round(2) }} €
-        </p>
-
-        <p class="shipping">
-            <strong></strong>Shipping:</strong> {{ (listing.shipping_cents / 100) | round(2) }} €
-        </p>
-
-        <p><strong>Status:</strong> {{ listing.status.value }}</p>
-        <p><strong>Seller email:</strong> {{ listing.seller.email }}</p>
-        <p> <strong>Created on:</strong> {{ listing.created_at[:16].replace('T', ' at ') }}</p>
-    </div>
-    {% if listing.seller.email != user.email %}
-        <button class="purchase-button" data-id="{{ listing.id }}" data-address="{{ user.addresses[0].id if user and user.addresses else '' }}" data-email="{{ user.email }}">Purchase</button>
-    {% endif %}
-    {% if (listing.seller.email == user.email or user.email == "admin@imt.test") and listing.status.value == 'active' %}
-        <button class="delete-button" data-id="{{ listing.id }}" data-email="{{ user.email }}">Delete</button>
-    {% endif %}
->>>>>>> 8c30fa3fb0f45b42a9622a0a69e47717faf1b516
 </div>
 
 <script>
