@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const mainPhoto = document.getElementById("main-photo");
     const thumbs = document.querySelectorAll(".all-photos");
     const thumbCandidate = photos.find((p) => p.is_thumbnail) || photos[0];
+    const addressSelect = document.getElementById("address-select");
+
     if (mainPhoto && thumbCandidate) {
         mainPhoto.src = thumbCandidate.url;
     }
@@ -18,11 +20,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (purchaseBtn) {
         purchaseBtn.addEventListener("click", async () => {
             const listingId = purchaseBtn.dataset.id;
-            const addressId = purchaseBtn.dataset.address;
+            const addressId = addressSelect.value;
             const userEmail = purchaseBtn.dataset.email;
 
             if (!addressId) {
-                alert("Add a shipping address in your profile before purchasing.");
+                alert("Select or add a shipping address in your profile before purchasing.");
                 return;
             }
 

@@ -47,7 +47,23 @@
 
                     <div class="d-flex flex-wrap gap-2 align-items-center">
                         {% if user and not is_seller and listing.status.value == 'active' %}
-                        <button class="btn btn-primary purchase-button" data-id="{{ listing.id }}" data-address="{{ default_address_id or '' }}" data-email="{{ user.email }}">Purchase</button>
+                        {% if user.addresses %}
+                        <div class="mb-3">
+                            <label class="form-label" for="address-select">Shipping Address</label>
+                            <select id="address-select" class="form-select" aria-label="Select shipping address" name="address_id">
+                                {% for address in user.addresses %}
+                                    <option value="{{ address.id }}">{{ address.line1 }}, {{ address.line2 }}, {{ address.city }}, {{ address.postal_code }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% else %}
+                        <div class="mb-3">
+                            <p class="text-danger small">You need to add a shipping address in your profile before purchasing.</p>
+                        </div>
+                        {% endif %}
+
+                        <button class="btn btn-primary purchase-button" data-id="{{ listing.id }}" data-email="{{ user.email }}">Purchase</button>
+
                         {% elif not user %}
                         <a class="btn btn-primary" href="{{ url_for('web.login') }}">Login to purchase</a>
                         {% endif %}
@@ -100,8 +116,7 @@
         categoryId: {{ listing.category_id }},
         photos: {{ listing_photos|tojson|safe }},
         status: "{{ listing.status.value }}",
-        currentUserEmail: "{{ user.email if user else '' }}",
-        defaultAddressId: "{{ default_address_id or '' }}"
+        currentUserEmail: "{{ user.email if user else '' }}"
     };
 </script>
 <script src="{{ url_for('static', filename='js/listing_page.js') }}"></script>

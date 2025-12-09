@@ -1,5 +1,5 @@
 from .config import BASE_URL, web_bp
-from flask import render_template, request
+from flask import render_template, request, flash, redirect, url_for
 from flask_login import login_required, current_user
 from ..database.models import Listing, User, Category
 import requests
@@ -15,6 +15,22 @@ def category_post():
     parent_id = request.form.get('parent_id')
     response = requests.post(f"{BASE_URL}/api/categories", json={"name": name, "parent_id": parent_id}, headers={"X-User-Email": current_user.email})
     if response.status_code != 201:
-        return "Error creating category", response.status_code
-    return "category created succesfully", 201
-    
+        flash("Error when creating category", 'danger')
+        return redirect(url_for('web.create_category'))
+    flash("Category created successfully", 'success')
+    return redirect(url_for('web.create_category'))
+
+@web_bp.route('/delete_category')
+def delete_category():
+    categories = requests.get(f"{BASE_URL}/api/categories", headers={"X-User-Email": current_user.email}).json()
+    return render_template('delete_category.html', categories=categories)
+
+@web_bp.route('/delete_category', methods=['POST'])
+def delete_category_post():
+    category_id = request.form.get('category_id')
+    response = requests.delete(f"{BASE_URL}/api/categories/{category_id}", headers={"X-User-Email": current_user.email})
+    if response.status_code != 204:
+        flash("Error when suppressing category, make sure it doesnt have any listing or child", 'danger')
+        return redirect(url_for('web.delete_category'))
+    flash("Category deleted successfully", 'success')
+    return redirect(url_for('web.delete_category'))

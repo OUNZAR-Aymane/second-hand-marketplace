@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-4">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+<div class="row py-4">
+    <div class="col-lg-6 mx-auto">
+        <form method="POST" action="{{ url_for('web.edit_config_put') }}">
+
+            <!-- Bias cents -->
+            <div class="mb-3">
+                <label class="form-label">Bias Cents</label>
+                <input type="text" class="form-control" name="bias_cents" placeholder="Bias Cents">
+            </div>
+
+            <!--ratio percent-->
+            <div class="mb-3">
+                <label class="form-label">Ratio Percent</label>
+                <input type="text" class="form-control" name="ratio_percent" placeholder="Ratio Percent">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 5px;">Edit config</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

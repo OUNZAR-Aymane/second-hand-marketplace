@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script src="{{ url_for('static', filename='js/create_category.js') }}" defer></script>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-4">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+<div class="row py-4">
+    <div class="col-lg-6 mx-auto">
+        <form method="POST" action="{{ url_for('web.delete_category_post') }}">
+
+        
+            <div class="mb-3">
+                <select class="form-select" aria-label="Select category" name="category_id">
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 5px;">Delete Category</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
