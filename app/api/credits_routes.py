@@ -10,7 +10,7 @@ def add_topup():
     user_email = request.headers.get('X-User-Email')
     if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    user = User.query.filter_by(email=user_email).first()
+    user = User.query.filter_by(email=user_email, is_deleted=False).first()
     if not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     amount_cents = request.get_json().get('amount_cents')
@@ -38,7 +38,7 @@ def get_ledger():
     user_email = request.headers.get('X-User-Email')
     if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    user = User.query.filter_by(email=user_email).first()
+    user = User.query.filter_by(email=user_email, is_deleted=False).first()
     if not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     txns = CreditTxn.query.filter_by(user_id=user.id).order_by(desc(CreditTxn.created_at)).all()

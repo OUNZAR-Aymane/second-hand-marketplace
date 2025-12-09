@@ -16,7 +16,7 @@ def create_user():
     password = data.get('password')
     if not email or not password:
         return jsonify({"error": "email and password required"}), 400
-    user = User.query.filter_by(email=email).first()
+    user = User.query.filter_by(email=email, is_deleted=False).first()
     if user:
         return jsonify({"error": "Conflict: email already exists"}), 409
     new_user = User(email=email, credits_cents=0, password=generate_password_hash(password))
@@ -32,11 +32,16 @@ def create_user():
 @api_bp.route('/users/<string:email>', methods=['DELETE'])
 def delete_user(email):
     user_email = request.headers.get('X-User-Email')
+    if email == ADMIN_EMAIL:
+        return jsonify({'error': 'Forbidden: cannot delete admin user'}), 403
     if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if user_email != ADMIN_EMAIL:
         return jsonify({'error': 'Forbidden: admin only'}), 403
-    user = User.query.filter_by(email=email).first()
+    admin = User.query.filter_by(email=ADMIN_EMAIL, is_deleted=False).first()
+    if not admin:
+        return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+    user = User.query.filter_by(email=email, is_deleted=False).first()
     if not user:
         return jsonify({'error': 'Not found'}), 404
     # Hide all active listings

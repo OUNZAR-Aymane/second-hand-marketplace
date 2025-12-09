@@ -8,9 +8,9 @@ def get_addresses():
    user_email = request.headers.get('X-User-Email')
    if not user_email:
       return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-   user = User.query.filter_by(email=user_email).first()
+   user = User.query.filter_by(email=user_email, is_deleted=False).first()
    if not user:
-      return jsonify({'error': 'User not found'}), 401
+      return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
    addresses = Address.query.filter_by(user_id=user.id).all()
    return jsonify([address.to_dict() for address in addresses]), 200
 
@@ -20,9 +20,9 @@ def add_address():
      user_email = request.headers.get('X-User-Email')
      if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-     user = User.query.filter_by(email=user_email).first()
+     user = User.query.filter_by(email=user_email, is_deleted=False).first()
      if not user:
-         return jsonify({'error': 'User not found'}), 401
+         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
      data = request.get_json()
      address = Address(
                 line1=data.get('line1').strip(),
@@ -50,10 +50,9 @@ def update_address(address_id):
    user_email = request.headers.get('X-User-Email')
    if not user_email:
       return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-   if user_email != ADMIN_EMAIL:
-      user = User.query.filter_by(email=user_email).first()
-      if not user:
-         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+   user = User.query.filter_by(email=user_email, is_deleted=False).first()
+   if not user:
+      return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
    address = Address.query.filter_by(id=address_id).first()
    if not address:
       return jsonify({'error': 'Not found'}), 404
@@ -84,10 +83,9 @@ def delete_address(address_id):
    user_email = request.headers.get('X-User-Email')
    if not user_email:
       return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-   if user_email != ADMIN_EMAIL:
-      user = User.query.filter_by(email=user_email).first()
-      if not user:
-         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+   user = User.query.filter_by(email=user_email, is_deleted=False).first()
+   if not user:
+      return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
    address = Address.query.filter_by(id=address_id).first()
    if not address:
       return jsonify({'error': 'Not found'}), 404

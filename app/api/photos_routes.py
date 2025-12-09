@@ -35,7 +35,7 @@ def extension_to_mime(ext: str) -> str:
 @api_bp.route('/photos', methods=['POST'])
 def upload_photo():
     user_email = request.headers.get('X-User-Email')
-    user = User.query.filter_by(email=user_email).first()
+    user = User.query.filter_by(email=user_email, is_deleted=False).first()
     if not user_email or not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
 

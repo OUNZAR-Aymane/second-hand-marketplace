@@ -15,6 +15,9 @@ def create_category():
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if user_email != ADMIN_EMAIL:
         return jsonify({'error': 'Forbidden: admin only'}), 403
+    admin = User.query.filter_by(email=ADMIN_EMAIL, is_deleted=False).first()
+    if not admin:
+        return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     data = request.get_json()
     name = data.get("name")
     parent_id = data.get("parent_id")
@@ -38,6 +41,9 @@ def delete_category(category_id):
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if user_email != ADMIN_EMAIL:
         return jsonify({'error': 'Forbidden: admin only'}), 403
+    admin = User.query.filter_by(email=ADMIN_EMAIL, is_deleted=False).first()
+    if not admin:
+        return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     category = Category.query.filter_by(id=category_id).first()
     if not category:
         return jsonify({'error': 'Not found'}), 404

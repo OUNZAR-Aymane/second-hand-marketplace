@@ -10,7 +10,7 @@ def get_purchases():
     role = request.args.get('role')
     if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    user = User.query.filter_by(email=user_email).first()
+    user = User.query.filter_by(email=user_email, is_deleted=False).first()
     if not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     if role == 'buyer':
@@ -25,7 +25,7 @@ def create_purchase():
     user_email = request.headers.get('X-User-Email')
     if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    user = User.query.filter_by(email=user_email).first()
+    user = User.query.filter_by(email=user_email, is_deleted=False).first()
     if not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     data = request.get_json()
@@ -98,10 +98,9 @@ def get_purchase(purchase_id):
     user_email = request.headers.get('X-User-Email')
     if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    if user_email != ADMIN_EMAIL:
-        user = User.query.filter_by(email=user_email).first()
-        if not user:
-            return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
+    user = User.query.filter_by(email=user_email, is_deleted=False).first()
+    if not user:
+        return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     purchase = Purchase.query.filter_by(id=purchase_id).first()
     if not purchase:
         return jsonify({'error': 'Not found'}), 404
@@ -116,7 +115,7 @@ def declare_purchase(purchase_id):
     user_email = request.headers.get('X-User-Email')
     if not user_email:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
-    user = User.query.filter_by(email=user_email).first()
+    user = User.query.filter_by(email=user_email, is_deleted=False).first()
     if not user:
         return jsonify({'error': 'Unauthorized: missing X-User-Email'}), 401
     purchase = Purchase.query.filter_by(id=purchase_id).first()

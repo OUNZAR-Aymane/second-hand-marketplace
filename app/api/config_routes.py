@@ -1,5 +1,5 @@
 from flask import jsonify, request, Response
-from ..database.models import BuyerProtectionConfig
+from ..database.models import BuyerProtectionConfig, User
 from ..database.database import db
 from .config import api_bp, ADMIN_EMAIL
 
@@ -19,6 +19,9 @@ def update_config():
         return jsonify({"error": "Unauthorized: missing X-User-Email"}), 401
     if user_email != ADMIN_EMAIL:
         return jsonify({"error": "Forbidden: admin only"}), 403
+    admin = User.query.filter_by(email=ADMIN_EMAIL, is_deleted=False).first()
+    if not admin:
+        return jsonify({"error": "Unauthorized: missing X-User-Email"}), 401
     data = request.get_json()
     ratio_percent = data.get('ratio_percent')
     bias_cents = data.get('bias_cents')
