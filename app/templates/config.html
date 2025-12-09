@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block head %}
+{% endblock %}  
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Application Configuration</h2>
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Current Settings</h5>
+            <ul class="list-group list-group-flush">
+                {% for key, value in config.items() %}
+                <li class="list-group-item">
+                    <strong>{{ key.replace('_', ' ').title() }}:</strong> {{ value }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <a class="btn btn-primary btn-sm" style="margin-top: 5px;" href="{{ url_for('web.edit_config') }}" role="button">Edit</a>
+</div>
+{% endblock %}

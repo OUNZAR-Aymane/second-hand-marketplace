@@ -140,8 +140,8 @@ def populate_database():
     # BUYER PROTECTION CONFIG
     # ----------------------
     cfg = BuyerProtectionConfig(
-        ratio_percent=0.05,
-        bias_cents=30
+        ratio_percent=5.5,
+        bias_cents=200
     )
     db.session.add(cfg)
     db.session.flush()

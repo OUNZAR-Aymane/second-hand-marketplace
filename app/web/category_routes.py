@@ -26,7 +26,7 @@ def delete_category():
     return render_template('delete_category.html', categories=categories)
 
 @web_bp.route('/delete_category', methods=['POST'])
-def category_delete():
+def delete_category_post():
     category_id = request.form.get('category_id')
     response = requests.delete(f"{BASE_URL}/api/categories/{category_id}", headers={"X-User-Email": current_user.email})
     if response.status_code != 204:

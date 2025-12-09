@@ -7,7 +7,7 @@ from .config import api_bp, ADMIN_EMAIL
 def get_config():
     config = BuyerProtectionConfig.query.first()
     config = {
-        "ratio_percent": config.ratio_percent,
+        "ratio_percent": float(config.ratio_percent),
         "bias_cents": config.bias_cents
     }
     return jsonify(config), 200

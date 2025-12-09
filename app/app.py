@@ -27,7 +27,7 @@ with app.app_context():
         db.session.add(admin_user)
     # Setting up Buyer Protection Config
     if not cfg:
-        cfg = BuyerProtectionConfig(ratio_percent=0.05, bias_cents=30)
+        cfg = BuyerProtectionConfig(ratio_percent=5.5, bias_cents=200)
         db.session.add(cfg)
     if not admin or not cfg:
         db.session.commit()
