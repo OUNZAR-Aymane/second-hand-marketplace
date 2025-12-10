@@ -3,7 +3,7 @@ body {
   height: 100vh;
 }
 
-.form-signin-container {
+.form-container {
   display: flex;
   justify-content: center;
   align-items: center;

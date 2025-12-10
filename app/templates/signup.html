@@ -5,14 +5,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="align-items-center py-4 bg-body-tertiary">
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
-        <div>
-            {{ messages[0] }}. Go to <a href="{{ url_for('web.login') }}">login page</a>.
-        </div>
-    {% endif %}
-    {% endwith %}
+<div class="align-items-center py-4 bg-body-tertiary form-container">
     <main class="form-signin w-100 m-auto">
         <form method="POST" action="{{ url_for('web.signup_post') }}">
             <h1 class="h3 mb-3 fw-normal text-center">Please sign up</h1>

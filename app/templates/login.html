@@ -5,14 +5,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="form-signin-container align-items-center py-4 bg-body-tertiary">
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
-        <div class="alert alert-danger w-100 m-auto" style="max-width: 330px;" role="alert">
-            {{ messages[0] }}
-        </div>
-    {% endif %}
-    {% endwith %}
+<div class="form-container align-items-center py-4 bg-body-tertiary">
     <main class="form-signin w-100 m-auto">
         <form method="POST" action="/login">
             <h1 class="h3 mb-3 fw-normal text-center">Please login</h1>
