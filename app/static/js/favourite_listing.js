@@ -1,51 +1,98 @@
+/**
+ * favourite_listing.js
+ * 
+ * This script handles the favourite/unfavourite functionality for listings.
+ * Users can toggle favourites by clicking a star icon, which updates via API
+ * and provides visual feedback by switching between filled and empty star icons.
+ */
+
+// ============================================================================
+// DOM ELEMENT REFERENCES
+// ============================================================================
+
+// Get all favourite toggle buttons on the page
 const favToggles = document.querySelectorAll('.favourite-toggle');
 
+// ============================================================================
+// SVG ICON DEFINITIONS
+// ============================================================================
+
+/**
+ * Filled star SVG icon - displayed when listing is favourited
+ * Bootstrap Icons: bi-star-fill
+ */
 const starFilled = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-star-fill" viewBox="0 0 16 16" style="cursor: pointer;">
     <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
 </svg>`;
 
+/**
+ * Empty star SVG icon - displayed when listing is not favourited
+ * Bootstrap Icons: bi-star (outline only)
+ */
 const starEmpty = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-star" viewBox="0 0 16 16" style="cursor: pointer;">
     <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z"/>
 </svg>`;
 
+// ============================================================================
+// EVENT HANDLERS
+// ============================================================================
+
+// Only set up handlers if favourite toggles exist on the page
 if (favToggles) {
+    // Attach click handler to each favourite toggle button
     favToggles.forEach(toggle => {
+        /**
+         * Update the star icon based on favourite status.
+         * 
+         * @param {boolean} isFav - Whether the listing is currently favourited
+         */
         const setIcon = (isFav) => {
             toggle.innerHTML = isFav ? starFilled : starEmpty;
         };
+
+        // Handle click events on the favourite toggle
         toggle.addEventListener('click', async function() {
+            // Get listing ID and user email from data attributes
             const listingId = toggle.getAttribute('data-id');
             const userEmail = toggle.getAttribute('data-email');
+
+            // Check current state and perform appropriate action
             if (toggle.classList.contains('add-favourite')) {
+                // CASE 1: Listing is not favourited - ADD to favourites
                 response = await fetch(`/api/listings/favourites/${listingId}`, {
                     method: 'POST',
                     headers: {
-                        'X-User-Email': userEmail
+                        'X-User-Email': userEmail  // API requires user identification
                     },
                 });
+
                 if (response.ok) {
+                    // Success: Update UI to show favourited state
                     toggle.classList.remove('add-favourite');
                     toggle.classList.add('delete-favourite');
-                    setIcon(true);
+                    setIcon(true);  // Show filled star
                 } else {
                     alert('Failed to add to favourites with status');
                 }
             }
             else if (toggle.classList.contains('delete-favourite')) {
+                // CASE 2: Listing is favourited - REMOVE from favourites
                 response = await fetch(`/api/listings/favourites/${listingId}`, {
                     method: 'DELETE',
                     headers: {
                         'X-User-Email': userEmail
                     },
-                })
+                });
+
                 if (response.ok) {
+                    // Success: Update UI to show unfavourited state
                     toggle.classList.remove('delete-favourite');
                     toggle.classList.add('add-favourite');
-                    setIcon(false);
+                    setIcon(false);  // Show empty star
                 } else {
                     alert('Failed to remove from favourites');
                 }
-            ;}
+            }
         });
     });
 }
