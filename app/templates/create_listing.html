@@ -16,15 +16,18 @@
 <script src="{{ url_for('static', filename='js/create_listing.js') }}" defer></script>
 <div class="row py-4">
     <div class="col-lg-6 mx-auto">
-
+        <form class="form-check needs-validation" id="listingForm" novalidate>
         <!-- Upload image input-->
-        <div class="input-group mb-3 px-2 py-2 rounded-pill bg-white shadow-sm">
-            <input id="upload" type="file" multiple class="form-control border-0" required>
-            <div class="input-group-append">
+            <div class="input-group mb-3 px-2 py-2 rounded-pill bg-white shadow-sm">
+                <input id="upload" type="file" multiple class="form-control border-0" required>
                 <label for="upload" class="btn btn-light m-0 rounded-pill px-4"> <i class="fa fa-cloud-upload mr-2 text-muted"></i><small class="text-uppercase font-weight-bold text-muted">Choose file</small></label>
+                <div class="valid-feedback">
+                    Looks good!
+                </div>
+                <div class="invalid-feedback">
+                    Please upload at least one photo.
+                </div>
             </div>
-        </div>
-        <form class="form-check">
             <div id= "warningContainer" class ="mb-3"></div>
             <!-- Uploaded image area-->
             <div id="photos-container" class="scrollable-div text-center">
@@ -34,22 +37,37 @@
             <div class="mb-3">
                 <label for="title" class="form-label">Listing Title</label>
                 <input type="text" class="form-control" id="title" placeholder="Enter the title of your listing" required>
+                <div class="invalid-feedback">
+                    Please enter a title for your listing.
+                </div>
             </div>
             <div class="mb-3">
                 <select id="category" class="form-select" aria-label="Select category" required>
                 </select>
+                <div class="invalid-feedback">
+                    Please select a category.
+                </div>
             </div>
             <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
                 <textarea class="form-control" id="description" rows="3" placeholder="Enter a description for your listing" required></textarea>
+                <div class="invalid-feedback">
+                    Please enter a description for your listing.
+                </div>
             </div>
             <div class="mb-3">
                 <label for="price" class="form-label">Price (€)</label>
                 <input type="number" class="form-control" id="price" placeholder="Enter the price" min="0" required>
+                <div class="invalid-feedback">
+                    Please enter a valid price.
+                </div>
             </div>
             <div class="mb-3">
                 <label for="shipping_price" class="form-label">Shipping Price (€)</label>
                 <input type="number" class="form-control" id="shipping_price" placeholder="Enter the shipping price" min="0" required>
+                <div class="invalid-feedback">
+                    Please enter a valid shipping price.
+                </div>
             </div>
             <button id="create_listing" type="submit" class="btn btn-primary">Create Listing</button>
         </form>

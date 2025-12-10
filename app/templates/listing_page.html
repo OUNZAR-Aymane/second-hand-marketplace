@@ -29,8 +29,10 @@
                             <p class="text-muted mb-2">{{ listing.category.name if listing.category else 'Uncategorized' }}</p>
                         </div>
                         <div class="text-end">
-                            <div class="price fs-4 fw-bold text-success">{{ (listing.price_cents / 100) | round(2) }} €</div>
-                            <div class="text-secondary small">Shipping {{ (listing.shipping_cents / 100) | round(2) }} €</div>
+                            <div class="price fs-4 fw-bold text-success">{{ (listing_data.total_cents / 100) | round(2) }} €</div>
+                            <div class="text-secondary small">Item price {{ (listing_data.price_cents / 100) | round(2) }} €</div>
+                            <div class="text-secondary small">Shipping {{ (listing_data.shipping_cents / 100) | round(2) }} €</div>
+                            <div class="text-secondary small">Insurance {{ (listing_data.insurance_part_cents / 100) | round(2) }} €</div>
                         </div>
                     </div>
 
@@ -77,22 +79,34 @@
                     {% if is_seller %}
                     <div class="collapse mt-3" id="editListingPanel">
                         <div class="card card-body border-0 p-0">
-                            <form id="edit-listing-form" class="row g-3">
+                            <form id="edit-listing-form" class="row g-3 needs-validation" novalidate>
                                 <div class="col-12">
                                     <label for="listing-title" class="form-label">Title</label>
                                     <input type="text" class="form-control" id="listing-title" value="{{ listing.title }}" required>
+                                    <div class="invalid-feedback">
+                                        Please enter a title for your listing.
+                                    </div>
                                 </div>
                                 <div class="col-12">
                                     <label for="listing-description" class="form-label">Description</label>
                                     <textarea class="form-control" id="listing-description" rows="3" required>{{ listing.description }}</textarea>
+                                    <div class="invalid-feedback">
+                                        Please enter a description for your listing.
+                                    </div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="listing-price" class="form-label">Price (€)</label>
                                     <input type="number" step="0.01" min="0" class="form-control" id="listing-price" value="{{ (listing.price_cents / 100) | round(2) }}" required>
+                                    <div class="invalid-feedback">
+                                        Please enter a valid price.
+                                    </div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="listing-shipping" class="form-label">Shipping (€)</label>
                                     <input type="number" step="0.01" min="0" class="form-control" id="listing-shipping" value="{{ (listing.shipping_cents / 100) | round(2) }}" required>
+                                    <div class="invalid-feedback">
+                                        Please enter a valid shipping price.
+                                    </div>
                                 </div>
                                 <input type="hidden" id="listing-category" value="{{ listing.category_id }}">
                                 <div class="col-12 d-flex gap-2">

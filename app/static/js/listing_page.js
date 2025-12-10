@@ -89,7 +89,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+
+(() => {
+    'use strict';
+
     const editForm = document.getElementById("edit-listing-form");
+
     if (editForm) {
         const titleInput = document.getElementById("listing-title");
         const descInput = document.getElementById("listing-description");
@@ -100,6 +105,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         editForm.addEventListener("submit", async (e) => {
             e.preventDefault();
+
+            if (!editForm.checkValidity()) {
+                editForm.classList.add('was-validated')
+                return;
+            }
+            
+            editForm.classList.add('was-validated')
 
             const payload = {
                 title: titleInput.value.trim(),
@@ -151,6 +163,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 message.classList.remove("text-success");
                 message.classList.add("text-danger");
             }
-        });
+
+            editForm.classList.add('was-validated')
+        }, false);
     }
+})();
 });

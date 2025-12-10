@@ -285,7 +285,7 @@ class Listing(db.Model):
         protection_cents = self.calculate_insurance_part_cents()
         total_cents = self.calculate_total_cents(protection_cents)
         data['total_cents'] = total_cents
-        data['protection_cents'] = protection_cents
+        data['insurance_part_cents'] = protection_cents
         return data
     
 

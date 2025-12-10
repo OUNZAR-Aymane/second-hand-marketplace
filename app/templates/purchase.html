@@ -29,8 +29,10 @@
                             <p class="text-muted mb-2">{{ listing.category.name if listing.category else 'Uncategorized' }}</p>
                         </div>
                         <div class="text-end">
-                            <div class="price fs-4 fw-bold text-success">{{ (purchase.item_price_cents / 100) | round(2) }} €</div>
+                            <div class="price fs-4 fw-bold text-success">{{ (purchase.total_cents / 100) | round(2) }} €</div>
+                            <div class="text-secondary small">Item price {{ (purchase.item_price_cents / 100) | round(2) }} €</div>
                             <div class="text-secondary small">Shipping {{ (purchase.shipping_cents / 100) | round(2) }} €</div>
+                            <div class="text-secondary small">Insurance {{ (purchase.insurance_part_cents / 100) | round(2) }} €</div>
                         </div>
                     </div>
 
@@ -49,7 +51,7 @@
 
                     {% if is_buyer and not is_terminal %}
                     <div class="mt-3">
-                        <label for="status-select" class="form-label">Declare purchase status</label>
+                        <label id="status-label" for="status-select" class="form-label">Declare purchase status</label>
                         <div class="d-flex flex-wrap gap-2 align-items-center">
                             <select id="status-select" class="form-select w-auto">
                                 <option value="OK">Everything is OK</option>
@@ -72,6 +74,7 @@
         const allPhotos = document.querySelectorAll(".all-photos");
         const mainPhoto = document.getElementById("main-photo");
         const photos = JSON.parse(document.getElementById("listing-photos").textContent || "[]");
+        const declareLabel = document.getElementById("status-label");
 
         const thumb = photos.find(photo => photo.is_thumbnail) || photos[0];
         if (thumb && mainPhoto) mainPhoto.src = thumb.url;
@@ -115,6 +118,9 @@
                     statusMessage.textContent = "Status updated successfully.";
                     statusMessage.classList.remove("text-danger");
                     statusMessage.classList.add("text-success");
+                    btn.style.display = "none";
+                    statusSelect.style.display = "none";
+                    declareLabel.style.display = "none";
                 } else {
                     let errorText = "Failed to update status.";
                     try {

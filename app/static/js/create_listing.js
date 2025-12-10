@@ -153,8 +153,23 @@ data = fetch(window.API_URLS.categories,{
 document.addEventListener('DOMContentLoaded', fetchCategories);
 
 
-createListingButton.addEventListener("click", async function(event){
-    event.preventDefault();
+(() => {
+  'use strict'
+
+  // Fetch all the forms we want to apply custom Bootstrap validation styles to
+  const form = document.getElementById('listingForm');
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    event.stopPropagation()
+
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated')
+        return;
+    }
+
+    form.classList.add('was-validated')
+
     const title = document.getElementById('title').value;
     const categoryId = categorySelect.value;
     const description = document.getElementById('description').value;
@@ -201,27 +216,30 @@ createListingButton.addEventListener("click", async function(event){
     }
 
     const listingData = {
-        title: title,
-        category_id: categoryId,
-        description: description,
-        price_cents: priceCents,
-        shipping_cents: shippingPriceCents,
-        photos: uploadedPhotos
+      title: title,
+      category_id: categoryId,
+      description: description,
+      price_cents: priceCents,
+      shipping_cents: shippingPriceCents,
+      photos: uploadedPhotos
     };
 
     fetch(window.API_URLS.post_listing, {
-        method: 'POST',
-        headers: {
-            "X-User-Email": window.CURRENT_USER_EMAIL,
-            "Content-Type": "application/json", 
-        },
-        body: JSON.stringify(listingData)
+      method: 'POST',
+      headers: {
+          "X-User-Email": window.CURRENT_USER_EMAIL,
+          "Content-Type": "application/json", 
+      },
+      body: JSON.stringify(listingData)
     }).then(response => {
         if (response.ok) {
-            alert('Listing created successfully!');
-            window.location.href = '/profile';
+          alert('Listing created successfully!');
+          window.location.href = '/profile';
         } else {
-            alert('Error creating listing.');
+          alert('Error creating listing.');
         }
-    });
-});
+      });
+
+    form.classList.remove('was-validated');
+  }, false)
+})();
