@@ -34,7 +34,7 @@
             <div class="card-footer">
                 <a href="{{ url_for('web.listing_page', id=listing.id) }}" class="btn btn-primary w-100">View Details</a>
                 {% if user %}
-                {% if user.is_authenticated %}
+                {% if user.is_authenticated and not seller_email == user.email%}
                 {% if listing in user.favourite_listings %}
                     <span class="favourite-toggle delete-favourite" role="button" tabindex="0" data-id="{{ listing.id }}" data-email="{{ user.email if user else '' }}">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-star-fill" viewBox="0 0 16 16" style="cursor: pointer;">
