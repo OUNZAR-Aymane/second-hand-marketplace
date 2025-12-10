@@ -62,10 +62,6 @@
                             <a class="btn btn-warning nav-sell-btn" href="{{ url_for('web.login') }}">Sell now</a>
                             {% endif %}
                         </div>
-                        <div>
-                            <a class="btn btn-secondary" href="{{ url_for('web.browse2') }}" role="button">Browse</a>
-                        </div>
-
                         <form class="d-flex nav-search ms-lg-auto" role="search" action="{{ url_for('web.browse') }}" method="get">
                             <input class="form-control me-2" type="search" name="q" placeholder="Search listings" aria-label="Search" />
                             <button class="btn btn-outline-primary" type="submit">Search</button>

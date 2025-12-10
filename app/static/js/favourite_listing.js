@@ -72,7 +72,7 @@ if (favToggles) {
                     toggle.classList.add('delete-favourite');
                     setIcon(true);  // Show filled star
                 } else {
-                    alert('Failed to add to favourites with status');
+                    alert('Failed to add to favourites');
                 }
             }
             else if (toggle.classList.contains('delete-favourite')) {
