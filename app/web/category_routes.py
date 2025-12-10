@@ -5,10 +5,12 @@ from ..database.models import Listing, User, Category
 import requests
 
 @web_bp.route('/new_category')
+@login_required
 def create_category():
     return render_template('create_category.html')
 
 @web_bp.route('/new_category', methods=['POST'])
+@login_required
 def category_post():
     # Normally only admin gets here
     name = request.form.get('category_name')
@@ -21,11 +23,13 @@ def category_post():
     return redirect(url_for('web.create_category'))
 
 @web_bp.route('/delete_category')
+@login_required
 def delete_category():
     categories = requests.get(f"{BASE_URL}/api/categories", headers={"X-User-Email": current_user.email}).json()
     return render_template('delete_category.html', categories=categories)
 
 @web_bp.route('/delete_category', methods=['POST'])
+@login_required
 def delete_category_post():
     category_id = request.form.get('category_id')
     response = requests.delete(f"{BASE_URL}/api/categories/{category_id}", headers={"X-User-Email": current_user.email})
