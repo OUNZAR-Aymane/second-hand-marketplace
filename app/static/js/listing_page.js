@@ -11,7 +11,7 @@
 // ============================================================================
 // INITIALIZATION - Wait for DOM to be ready
 // ============================================================================
-
+'use strict';
 document.addEventListener("DOMContentLoaded", () => {
     // Get listing context data passed from the server-side template
     const ctx = window.LISTING_CONTEXT || {};
@@ -150,8 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
  * IIFE for edit form handling.
  * Uses strict mode for better error catching.
  */
-(() => {
-    'use strict';
+
 
     const editForm = document.getElementById("edit-listing-form");
 
@@ -190,14 +189,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     is_thumbnail: p.is_thumbnail || idx === 0,  // Default first photo as thumbnail
                 })),
             };
-
-            // Validate required fields
-            if (!payload.title || Number.isNaN(payload.price_cents) || Number.isNaN(payload.shipping_cents)) {
-                message.textContent = "Please fill all required fields.";
-                message.classList.remove("text-success");
-                message.classList.add("text-danger");
-                return;
-            }
 
             try {
                 // Send update request to API
@@ -238,5 +229,4 @@ document.addEventListener("DOMContentLoaded", () => {
             editForm.classList.add('was-validated')
         }, false);
     }
-})();
 });

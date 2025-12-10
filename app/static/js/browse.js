@@ -124,7 +124,7 @@ const buildCard = (listing) => {
     const thumbCandidate = Array.isArray(listing.photos)
         ? listing.photos.find((p) => p.is_thumbnail) || listing.photos[0]
         : null;
-    const thumbUrl = thumbCandidate?.url || 'https://via.placeholder.com/400x300?text=No+photo';
+    const thumbUrl = thumbCandidate?.url;
 
     // Format price values for display
     const priceText = formatEuro(listing.price_cents);

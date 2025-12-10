@@ -50,15 +50,6 @@
     scroll-snap-type: x mandatory;
 }
 
-.category-rail::-webkit-scrollbar {
-    height: 8px;
-}
-
-.category-rail::-webkit-scrollbar-thumb {
-    background: #d1d5db;
-    border-radius: 999px;
-}
-
 .category-chip {
     scroll-snap-align: start;
     padding: 10px 14px;

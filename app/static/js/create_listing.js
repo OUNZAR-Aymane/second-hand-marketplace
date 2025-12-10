@@ -13,7 +13,6 @@
 // DOM ELEMENT REFERENCES
 // ============================================================================
 
-const image = document.getElementById('imageResult');              // Image result container (legacy)
 const input = document.getElementById('upload');                   // File input for photo uploads
 const categorySelect = document.getElementById('category');        // Category dropdown select
 const createListingButton = document.getElementById('create_listing');  // Submit button
@@ -185,8 +184,6 @@ function uploadPhoto(input) {
       // Click anywhere on the image area to select it as thumbnail
       imageArea.addEventListener("click", selectAsThumbnail);
 
-      // Also handle radio button changes (for keyboard accessibility)
-      radio.addEventListener("change", selectAsThumbnail);
     };
 
     // Start reading the file as a data URL (triggers onload when complete)
