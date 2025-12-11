@@ -38,7 +38,7 @@
             </div>
             <div class="card-footer">
                 <a href="{{ url_for('web.listing_page', id=listing.id) }}" class="btn btn-primary w-100">View Details</a>
-                {% if user and user.is_authenticated %}
+                {% if user and user.is_authenticated and user.email != seller_email %}
                 {# Jinja "listing.id" works for both ORM objects and dicts #}
                 {% if listing.id in favourite_ids %}
                     <span class="favourite-toggle delete-favourite" role="button" tabindex="0" data-id="{{ listing.id }}" data-email="{{ user.email if user else '' }}">

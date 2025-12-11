@@ -39,7 +39,7 @@ def profile():
             for p in sorted(current_user.purchases_as_seller, key=lambda p: p.created_at, reverse=True)
         ]
 
-        favourite_listings = current_user.favourite_listings
+        favourite_listings = [ listing for listing in current_user.favourite_listings if listing.status == ListingStatus.ACTIVE]
 
         return render_template(
             'profile.html',
